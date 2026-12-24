@@ -1,0 +1,180 @@
+import { useState } from "react";
+import { StayNestLayout } from "../components/StayNestLayout";
+import { addDaysToIso, getTomorrowIso } from "../lib/dateUtils";
+import { Link } from "../router";
+import { useDormstelStore } from "../store/dormstelStore";
+
+export function StayNestHotelsPage() {
+  const { state } = useDormstelStore();
+  const tomorrowIso = getTomorrowIso();
+  const [search, setSearch] = useState("");
+  const [checkIn, setCheckIn] = useState(tomorrowIso);
+  const [checkOut, setCheckOut] = useState(() => addDaysToIso(tomorrowIso, 2));
+  const [roomsCount, setRoomsCount] = useState(1);
+
+  const filteredHotels = state.hotels.filter((h) => {
+    const q = search.trim().toLowerCase();
+    return (
+      !q ||
+      h.name.toLowerCase().includes(q) ||
+      h.location.toLowerCase().includes(q)
+    );
+  });
+
+  return (
+    <StayNestLayout>
+      <section style={{ background: "var(--sn-surface)", padding: "64px 0 56px", borderBottom: "1px solid var(--sn-border)" }}>
+        <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 40px" }}>
+          <p className="sn-eyebrow">Our Collection</p>
+          <h1
+            className="sn-display mt-2"
+            style={{ fontSize: "clamp(2.4rem, 4.5vw, 3.8rem)", lineHeight: 1.05, color: "var(--sn-ink)" }}
+          >
+            Sanctuaries designed for calm.
+          </h1>
+          <p style={{ maxWidth: "560px", color: "var(--sn-muted)", marginTop: "14px", fontSize: "15px" }}>
+            Select your dates and explore a hotel to choose your room and reserve directly.
+          </p>
+
+          {/* Search & Dates Bar */}
+          <div className="sn-search-bar mt-4" style={{ maxWidth: "960px" }}>
+            <div className="sn-search-field">
+              <label htmlFor="hotelSearchInput">Destination or Hotel</label>
+              <input
+                id="hotelSearchInput"
+                type="search"
+                placeholder="Alibaug, Udaipur, Sanctuary…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div className="sn-search-field">
+              <label htmlFor="hotelCheckIn">Check-in</label>
+              <input
+                id="hotelCheckIn"
+                type="date"
+                min={tomorrowIso}
+                value={checkIn}
+                onChange={(e) => {
+                  const nextIn = e.target.value;
+                  setCheckIn(nextIn);
+                  if (nextIn && checkOut <= nextIn) {
+                    setCheckOut(addDaysToIso(nextIn, 1));
+                  }
+                }}
+              />
+            </div>
+            <div className="sn-search-field">
+              <label htmlFor="hotelCheckOut">Check-out</label>
+              <input
+                id="hotelCheckOut"
+                type="date"
+                min={addDaysToIso(checkIn || tomorrowIso, 1)}
+                value={checkOut}
+                onChange={(e) => setCheckOut(e.target.value)}
+              />
+            </div>
+            <div className="sn-search-field" style={{ minWidth: "110px" }}>
+              <label htmlFor="hotelRoomsCount">Rooms</label>
+              <select
+                id="hotelRoomsCount"
+                value={roomsCount}
+                onChange={(e) => setRoomsCount(Number(e.target.value))}
+              >
+                {[1, 2, 3, 4].map((n) => (
+                  <option key={n} value={n}>
+                    {n} {n === 1 ? "Room" : "Rooms"}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section style={{ padding: "72px 0 96px" }}>
+        <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 40px" }} className="d-flex flex-column gap-5">
+          {filteredHotels.map((hotel, idx) => {
+            const hotelRooms = state.rooms.filter(
+              (r) => r.hotelName.toLowerCase() === hotel.name.toLowerCase()
+            );
+            const pool = hotelRooms.length > 0 ? hotelRooms : state.rooms;
+            const startingPrice = Math.min(...pool.map((r) => r.price));
+            const detailUrl = `/hotels/${hotel.slug}?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}&rooms=${roomsCount}`;
+
+            return (
+              <div
+                key={hotel.slug}
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid var(--sn-border)",
+                  borderRadius: "28px",
+                  overflow: "hidden",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+                }}
+              >
+                <div style={{ minHeight: "340px", order: idx % 2 === 1 ? 2 : 1 }}>
+                  <Link to={detailUrl} style={{ display: "block", height: "100%" }}>
+                    <img
+                      src={hotel.cardImage}
+                      alt={hotel.name}
+                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                    />
+                  </Link>
+                </div>
+                <div className="p-4 p-md-5 d-flex flex-column justify-content-center" style={{ order: idx % 2 === 1 ? 1 : 2 }}>
+                  <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <p className="sn-eyebrow mb-0">{hotel.location}</p>
+                    <span
+                      style={{
+                        fontSize: "0.82rem",
+                        fontWeight: 700,
+                        padding: "5px 12px",
+                        borderRadius: "999px",
+                        background: "var(--sn-accent-pale)",
+                        color: "var(--sn-primary)",
+                      }}
+                    >
+                      From ₹{startingPrice.toLocaleString("en-IN")} / night
+                    </span>
+                  </div>
+                  <h2 className="sn-display mt-2" style={{ fontSize: "2.3rem", color: "var(--sn-ink)" }}>
+                    {hotel.name}
+                  </h2>
+                  <p style={{ color: "var(--sn-muted)", lineHeight: 1.7, marginTop: 12 }}>
+                    {hotel.description}
+                  </p>
+                  <div className="d-flex flex-wrap gap-2 my-3">
+                    {hotel.amenities.map((am) => (
+                      <span
+                        key={am}
+                        style={{
+                          fontSize: "0.76rem",
+                          padding: "5px 12px",
+                          borderRadius: "999px",
+                          background: "var(--sn-surface)",
+                          color: "var(--sn-ink)",
+                        }}
+                      >
+                        {am}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="d-flex flex-wrap gap-3 mt-2">
+                    <Link to={detailUrl} className="sn-btn-primary">
+                      Choose Room &amp; Book →
+                    </Link>
+                    <Link to={`/rooms`} className="sn-btn-outline">
+                      View All Suites ({pool.length})
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </StayNestLayout>
+  );
+}
