@@ -288,7 +288,7 @@ function createInitialState(): DormstelAppState {
       nights: 12,
       spend: 18500,
       since: "Mar 2025",
-      tags: ["Student", "Long stay"],
+      tags: ["Direct", "Long stay"],
     },
     {
       id: "g-3",
@@ -350,7 +350,7 @@ function createInitialState(): DormstelAppState {
     phone: "+91 9712925916 | +91 9712925588",
     email: "concierge@staynest.com",
     footerAddress:
-      "STAYNEST — CURATED STAYS & SANCTUARIES · A - 30, SHRENIK PARK SOCIETY, AKOTA, VADODARA - 390020",
+      "STAYNEST — CURATED STAYS & SANCTUARIES · COORG · UDAIPUR · RISHIKESH",
     aboutSubtitle: "ABOUT US",
     aboutTitle: "StayNest Curated Stays",
     aboutDescription:

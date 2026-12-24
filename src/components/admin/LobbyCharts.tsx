@@ -188,13 +188,17 @@ export function RevenueAreaChart({
 
 export function ChannelMixCard({
   channels,
+  title = "Bookings by suite",
+  subtitle = "Share of room nights from live reservations",
 }: {
   channels: { label: string; value: number; color: string }[];
+  title?: string;
+  subtitle?: string;
 }) {
   return (
     <div className="lobby-card">
-      <h2 className="lobby-card__title">Bookings by channel</h2>
-      <div className="lobby-card__sub">Share of room nights, last 30 days</div>
+      <h2 className="lobby-card__title">{title}</h2>
+      <div className="lobby-card__sub">{subtitle}</div>
       <div className="d-flex flex-column gap-3 mt-2">
         {channels.map((ch) => (
           <div key={ch.label}>

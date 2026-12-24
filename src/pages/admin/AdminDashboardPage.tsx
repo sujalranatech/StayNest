@@ -165,12 +165,29 @@ export function AdminDashboardPage() {
         </div>
 
         <ChannelMixCard
-          channels={[
-            { label: "Direct Website", value: 42, color: "var(--chart-1)" },
-            { label: "Booking.com", value: 26, color: "var(--chart-2)" },
-            { label: "MakeMyTrip", value: 18, color: "var(--chart-3)" },
-            { label: "Goibibo", value: 14, color: "var(--chart-4)" },
-          ]}
+          title="Bookings by suite"
+          subtitle="Share of room nights from live reservations"
+          channels={(() => {
+            const active = state.reservations.filter((r) => r.status !== "Cancelled");
+            const totalNightsAll = active.reduce((acc, r) => acc + (r.nights || 1), 0);
+            const map = new Map<string, number>();
+            for (const r of active) {
+              const key = r.room || "Suite";
+              map.set(key, (map.get(key) || 0) + (r.nights || 1));
+            }
+            const palette = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
+            const items = Array.from(map.entries())
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 4)
+              .map(([label, nights], idx) => ({
+                label,
+                value: totalNightsAll > 0 ? Math.round((nights / totalNightsAll) * 100) : 0,
+                color: palette[idx % palette.length],
+              }));
+            return items.length > 0
+              ? items
+              : [{ label: "No active reservations yet", value: 0, color: "var(--chart-1)" }];
+          })()}
         />
       </div>
 

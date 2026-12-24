@@ -163,16 +163,17 @@ export function AdminGuestsPage() {
                   {activeGuest.nights}
                 </div>
               </div>
-              <div style={{ padding: "10px", borderRadius: "10px", background: "var(--c-surface)" }}>
+              <div
+                style={{
+                  gridColumn: "1 / -1",
+                  padding: "10px",
+                  borderRadius: "10px",
+                  background: "var(--c-surface)",
+                }}
+              >
                 <div style={{ fontSize: "0.74rem", color: "var(--c-text-3)" }}>Lifetime Spend</div>
                 <div style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--c-text-1)" }}>
                   ₹{activeGuest.spend.toLocaleString("en-IN")}
-                </div>
-              </div>
-              <div style={{ padding: "10px", borderRadius: "10px", background: "var(--c-surface)" }}>
-                <div style={{ fontSize: "0.74rem", color: "var(--c-text-3)" }}>Rating</div>
-                <div style={{ fontSize: "1.15rem", fontWeight: 700, color: "var(--c-text-1)" }}>
-                  4.9
                 </div>
               </div>
             </div>
