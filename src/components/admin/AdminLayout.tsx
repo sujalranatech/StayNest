@@ -340,34 +340,6 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
               >
                 ☰
               </button>
-              <div className="d-none d-sm-flex align-items-center gap-1" style={{ background: "var(--c-bg-2)", padding: "3px", borderRadius: "10px" }}>
-                <Link
-                  to="/admin"
-                  className="lobby-btn"
-                  style={{
-                    border: 0,
-                    padding: "5px 12px",
-                    fontSize: "0.78rem",
-                    background: !isWebsiteEditor ? "var(--c-bg-1)" : "transparent",
-                    color: !isWebsiteEditor ? "var(--app-accent)" : "var(--c-text-3)",
-                  }}
-                >
-                  Existing Content (Operations)
-                </Link>
-                <Link
-                  to="/admin/site-hotels"
-                  className="lobby-btn"
-                  style={{
-                    border: 0,
-                    padding: "5px 12px",
-                    fontSize: "0.78rem",
-                    background: isWebsiteEditor ? "var(--c-bg-1)" : "transparent",
-                    color: isWebsiteEditor ? "var(--app-accent)" : "var(--c-text-3)",
-                  }}
-                >
-                  Edit Frontend Website
-                </Link>
-              </div>
             </div>
 
             <div className="d-flex align-items-center gap-2" style={{ position: "relative" }}>
