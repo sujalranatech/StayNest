@@ -88,32 +88,25 @@ export function ImageUploadField({
           background: "var(--c-bg)",
         }}
       >
-        <div
-          style={{
-            width: `${Math.round(previewHeight * 1.35)}px`,
-            height: `${previewHeight}px`,
-            borderRadius: "8px",
-            overflow: "hidden",
-            background: "var(--c-bg-2)",
-            flexShrink: 0,
-            border: "1px solid var(--c-border)",
-          }}
-        >
-          {value ? (
+        {value && (
+          <div
+            style={{
+              width: `${Math.round(previewHeight * 1.35)}px`,
+              height: `${previewHeight}px`,
+              borderRadius: "8px",
+              overflow: "hidden",
+              background: "var(--c-bg-2)",
+              flexShrink: 0,
+              border: "1px solid var(--c-border)",
+            }}
+          >
             <img
               src={value}
               alt={label}
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
             />
-          ) : (
-            <div
-              className="d-flex align-items-center justify-content-center h-100"
-              style={{ fontSize: "0.72rem", color: "var(--c-text-3)" }}
-            >
-              No image
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="d-flex flex-column gap-2" style={{ minWidth: 0 }}>
           <input
@@ -143,6 +136,8 @@ export function ImageUploadField({
           >
             {fileName
               ? fileName
+              : !value
+              ? "No image uploaded yet"
               : value.startsWith("data:")
               ? "Custom uploaded image"
               : "Current image active"}

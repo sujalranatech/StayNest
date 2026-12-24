@@ -27,7 +27,7 @@ export function SiteRoomsPage() {
     beds: "1 King Bed",
     baths: 1,
     price: 4200,
-    cardImage: "/assets/staynest/suite-sand.jpg",
+    cardImage: "",
     shortDescription: "",
     description: "",
     amenitiesText: "Free Wifi, Air Conditioning, Television, 24 Hour Service, Expert Clean",
@@ -62,7 +62,7 @@ export function SiteRoomsPage() {
       slug,
       name: newRoom.name.trim(),
       hotelName: newRoom.hotelName.trim(),
-      location: `${newRoom.hotelName.trim()}, Vadodara, Gujarat, India`,
+      location: `${newRoom.hotelName.trim()}, India`,
       beds: newRoom.beds.trim(),
       baths: newRoom.baths,
       bathsLabel: `${newRoom.baths} ${newRoom.baths === 1 ? "Bath" : "Baths"}`,
@@ -121,11 +121,10 @@ export function SiteRoomsPage() {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-text-1)", margin: 0 }}>
-            Rooms &amp; Pricing (CMS)
+            Suites &amp; Nightly Pricing (/hotels/:slug)
           </h1>
           <p style={{ fontSize: "0.86rem", color: "var(--c-text-3)", margin: "4px 0 0" }}>
-            Edit rooms &amp; prices below and click <strong>Save Changes</strong> at the bottom to
-            publish to the website.
+            Manage suites, photos, and nightly rates shown inside each hotel booking page. Click <strong>Save Changes</strong> at the bottom to publish.
           </p>
         </div>
         <div className="d-flex gap-2">

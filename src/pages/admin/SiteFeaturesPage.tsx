@@ -20,7 +20,7 @@ export function SiteFeaturesPage() {
   const [newFacility, setNewFacility] = useState("");
   const [newAttraction, setNewAttraction] = useState({
     name: "",
-    image: "/assets/staynest/ask-staynest-bg.png",
+    image: "",
   });
   const [newLuxury, setNewLuxury] = useState("");
 
@@ -51,11 +51,10 @@ export function SiteFeaturesPage() {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-text-1)", margin: 0 }}>
-            Facilities, Attractions &amp; Luxuries (CMS)
+            Destinations &amp; Amenities Pages
           </h1>
           <p style={{ fontSize: "0.86rem", color: "var(--c-text-3)", margin: "4px 0 0" }}>
-            Make changes below and click <strong>Save Changes</strong> at the bottom to publish to
-            the website.
+            Controls the <strong>Destinations Page (/destinations)</strong> and Home page facilities &amp; luxuries. Click <strong>Save Changes</strong> to publish.
           </p>
         </div>
         <Link to="/attractions" className="lobby-btn">
@@ -164,11 +163,14 @@ export function SiteFeaturesPage() {
                 if (!newAttraction.name.trim()) return;
                 setDraftAttractions([
                   ...draftAttractions,
-                  { name: newAttraction.name.trim(), image: newAttraction.image.trim() },
+                  {
+                    name: newAttraction.name.trim(),
+                    image: newAttraction.image.trim() || "/assets/staynest/ask-staynest-bg.png",
+                  },
                 ]);
                 setNewAttraction({
                   name: "",
-                  image: "/assets/staynest/ask-staynest-bg.png",
+                  image: "",
                 });
                 markDirty();
               }}
@@ -177,32 +179,64 @@ export function SiteFeaturesPage() {
             </button>
           </div>
         </div>
-        <div className="d-flex flex-wrap gap-2">
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+            gap: "12px",
+          }}
+        >
           {draftAttractions.map((att, idx) => (
-            <span
-              key={`${att.name}-${idx}`}
-              className="lobby-pill lobby-pill--info"
-              style={{ gap: 8, padding: "6px 10px" }}
+            <div
+              key={`att-${idx}`}
+              style={{
+                border: "1px solid var(--c-border)",
+                borderRadius: "12px",
+                padding: "12px",
+                background: "var(--c-surface)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+              }}
             >
-              {att.name}
-              <button
-                type="button"
-                onClick={() => {
-                  setDraftAttractions(draftAttractions.filter((_, i) => i !== idx));
+              <div className="d-flex justify-content-between align-items-center gap-2">
+                <input
+                  type="text"
+                  className="lobby-input"
+                  value={att.name}
+                  onChange={(e) => {
+                    const next = [...draftAttractions];
+                    next[idx] = { ...att, name: e.target.value };
+                    setDraftAttractions(next);
+                    markDirty();
+                  }}
+                  aria-label={`Attraction name ${idx + 1}`}
+                />
+                <button
+                  type="button"
+                  className="lobby-btn lobby-btn--danger"
+                  style={{ padding: "5px 10px", fontSize: "0.75rem", flexShrink: 0 }}
+                  onClick={() => {
+                    setDraftAttractions(draftAttractions.filter((_, i) => i !== idx));
+                    markDirty();
+                  }}
+                  aria-label={`Remove ${att.name}`}
+                >
+                  Remove
+                </button>
+              </div>
+              <ImageUploadField
+                label="Attraction Image"
+                value={att.image}
+                onChange={(img) => {
+                  const next = [...draftAttractions];
+                  next[idx] = { ...att, image: img };
+                  setDraftAttractions(next);
                   markDirty();
                 }}
-                style={{
-                  border: 0,
-                  background: "transparent",
-                  color: "var(--c-danger)",
-                  cursor: "pointer",
-                  fontWeight: 700,
-                }}
-                aria-label={`Remove ${att.name}`}
-              >
-                ×
-              </button>
-            </span>
+                previewHeight={84}
+              />
+            </div>
           ))}
         </div>
       </div>

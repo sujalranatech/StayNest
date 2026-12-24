@@ -25,9 +25,9 @@ export function SiteHotelsPage() {
     name: "",
     location: "",
     description: "",
-    cardImage: "/assets/staynest/hero.png",
+    cardImage: "",
     amenitiesText: "Parking, Free WiFi, Breakfast, Air conditioning, Room service",
-    mapEmbedUrl: "https://www.google.com/maps?q=Vadodara%20Gujarat&output=embed",
+    mapEmbedUrl: "https://www.google.com/maps?q=Coorg%20Karnataka&output=embed",
   });
 
   const updateDraft = (slug: string, partial: Partial<HotelData>) => {
@@ -98,11 +98,10 @@ export function SiteHotelsPage() {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-text-1)", margin: 0 }}>
-            Website Hotels (CMS)
+            Hotels &amp; Stays Pages (/hotels, /stays)
           </h1>
           <p style={{ fontSize: "0.86rem", color: "var(--c-text-3)", margin: "4px 0 0" }}>
-            Edit hotels below and click <strong>Save Changes</strong> at the bottom to publish to the
-            website.
+            Manage properties shown on the <strong>Stays</strong> and <strong>Hotels</strong> pages. Click <strong>Save Changes</strong> at the bottom to publish.
           </p>
         </div>
         <div className="d-flex gap-2">

@@ -44,11 +44,10 @@ export function SiteHeroPage() {
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-text-1)", margin: 0 }}>
-            Hero Banners, About &amp; Contact (CMS)
+            Home, About &amp; Contact Pages
           </h1>
           <p style={{ fontSize: "0.86rem", color: "var(--c-text-3)", margin: "4px 0 0" }}>
-            Edit sections below and click <strong>Save Changes</strong> at the bottom to publish to
-            the website.
+            Controls the <strong>Home Page (/)</strong> hero &amp; stats, <strong>About Page (/about)</strong> story, and sitewide <strong>Header &amp; Footer</strong>. Click <strong>Save Changes</strong> to publish.
           </p>
         </div>
         <Link to="/" className="lobby-btn">

@@ -94,34 +94,44 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
 
   const cmsGroups = [
     {
-      label: "Website Content (CMS)",
+      label: "Home & About Pages",
+      items: [
+        {
+          key: "site-hero" as const,
+          label: "Home Hero, About & Contact",
+          href: "/admin/site-hero",
+          badge: 0,
+          icon: "edit",
+        },
+      ],
+    },
+    {
+      label: "Stays & Hotels Pages",
       items: [
         {
           key: "site-hotels" as const,
-          label: "Hotels",
+          label: "Hotels (/hotels & /stays)",
           href: "/admin/site-hotels",
           badge: state.hotels.length,
           icon: "building",
         },
         {
           key: "site-rooms" as const,
-          label: "Rooms & Prices",
+          label: "Suites & Pricing (/hotels/:id)",
           href: "/admin/site-rooms",
           badge: state.rooms.length,
           icon: "bed",
         },
-        {
-          key: "site-hero" as const,
-          label: "Hero, About & Contact",
-          href: "/admin/site-hero",
-          badge: 0,
-          icon: "edit",
-        },
+      ],
+    },
+    {
+      label: "Destinations & Amenities",
+      items: [
         {
           key: "site-features" as const,
-          label: "Facilities & Attractions",
+          label: "Destinations & Facilities",
           href: "/admin/site-features",
-          badge: 0,
+          badge: state.attractions.length,
           icon: "sparkles",
         },
       ],
@@ -315,21 +325,6 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
                 <line x1="10" y1="14" x2="21" y2="3" />
               </svg>
               <span>View Live Site</span>
-            </Link>
-          </div>
-
-          <div className="lobby__promo">
-            <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--c-text-1)" }}>
-              Channel manager
-            </div>
-            <div style={{ fontSize: "0.76rem", color: "var(--c-text-3)", marginTop: "2px" }}>
-              4 of 5 channels in sync
-            </div>
-            <div className="lobby__progress">
-              <div className="lobby__progress-bar" style={{ width: "80%" }}></div>
-            </div>
-            <Link to="/admin/settings" className="lobby-btn" style={{ width: "100%", justifyContent: "center" }}>
-              Manage Channels
             </Link>
           </div>
         </aside>
