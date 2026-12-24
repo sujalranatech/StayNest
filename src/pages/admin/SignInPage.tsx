@@ -1,14 +1,26 @@
 import React, { useState } from "react";
 import { Link, useRouter } from "../../router";
+import { useDormstelStore } from "../../store/dormstelStore";
 import "../../styles/lobby-theme.css";
 
 export function SignInPage() {
   const { navigate } = useRouter();
-  const [email, setEmail] = useState("concierge@staynest.com");
+  const { loginAdmin } = useDormstelStore();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
+    setSubmitting(true);
+    const res = await loginAdmin(email, password);
+    setSubmitting(false);
+    if (!res.ok) {
+      setErrorMsg(res.error || "Invalid admin credentials.");
+      return;
+    }
     navigate("/admin");
   };
 
@@ -39,6 +51,20 @@ export function SignInPage() {
         </p>
 
         <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+          {errorMsg && (
+            <div
+              style={{
+                background: "#fef2f2",
+                color: "#b91c1c",
+                border: "1px solid #fecaca",
+                borderRadius: 8,
+                padding: "8px 12px",
+                fontSize: "0.82rem",
+              }}
+            >
+              {errorMsg}
+            </div>
+          )}
           <div>
             <label style={{ fontSize: "0.8rem", fontWeight: 600, display: "block", marginBottom: 5 }}>
               Work email
@@ -46,6 +72,7 @@ export function SignInPage() {
             <input
               type="email"
               className="lobby-input"
+              placeholder="admin@staynest.com"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -58,6 +85,7 @@ export function SignInPage() {
             <input
               type="password"
               className="lobby-input"
+              placeholder="Enter admin password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -65,10 +93,11 @@ export function SignInPage() {
           </div>
           <button
             type="submit"
+            disabled={submitting}
             className="lobby-btn lobby-btn--primary"
             style={{ width: "100%", justifyContent: "center", padding: "10px 14px" }}
           >
-            Sign in to StayNest OS
+            {submitting ? "Signing in..." : "Sign in to StayNest OS"}
           </button>
         </form>
 

@@ -22,7 +22,7 @@ interface AdminLayoutProps {
 }
 
 export function AdminLayout({ title, current, children }: AdminLayoutProps) {
-  const { state, markAllNotificationsRead } = useDormstelStore();
+  const { state, markAllNotificationsRead, logoutAdmin } = useDormstelStore();
   const { navigate } = useRouter();
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     try {
@@ -440,7 +440,13 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
                 </div>
               )}
 
-              <Link to="/sign-in" className="lobby-btn">
+              <Link
+                to="/sign-in"
+                className="lobby-btn"
+                onClick={() => {
+                  logoutAdmin();
+                }}
+              >
                 {state.settings.profileName.split(" ")[0]} · Sign out
               </Link>
             </div>

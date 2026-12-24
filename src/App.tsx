@@ -22,10 +22,11 @@ import { SiteHeroPage } from "./pages/admin/SiteHeroPage";
 import { SiteHotelsPage } from "./pages/admin/SiteHotelsPage";
 import { SiteRoomsPage } from "./pages/admin/SiteRoomsPage";
 import { RouterProvider, useRouter } from "./router";
-import { DormstelStoreProvider } from "./store/dormstelStore";
+import { DormstelStoreProvider, useDormstelStore } from "./store/dormstelStore";
 
 function AppRoutes() {
   const { pathname } = useRouter();
+  const { adminUser } = useDormstelStore();
   const normalized = pathname.replace(/\/+$/, "") || "/";
 
   const isAdminRoute =
@@ -55,6 +56,14 @@ function AppRoutes() {
   }, [normalized, isAdminRoute]);
 
   if (normalized === "/sign-in") return <SignInPage />;
+  if (
+    normalized === "/admin" ||
+    normalized.startsWith("/admin/") ||
+    normalized === "/app" ||
+    normalized.startsWith("/app/")
+  ) {
+    if (!adminUser) return <SignInPage />;
+  }
   if (normalized === "/admin" || normalized === "/app") return <AdminDashboardPage />;
   if (normalized === "/admin/reservations" || normalized === "/app/reservations") {
     return <AdminReservationsPage />;

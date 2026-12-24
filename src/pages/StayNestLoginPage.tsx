@@ -28,10 +28,10 @@ export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "lo
     password: "",
   });
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
-    const res = authenticateGuest(loginEmail, loginPassword);
+    const res = await authenticateGuest(loginEmail, loginPassword);
     if (!res.ok) {
       setErrorMsg(res.error || "Invalid login credentials.");
       return;
@@ -39,7 +39,7 @@ export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "lo
     navigate(redirectTo);
   };
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
     if (existing) {
@@ -53,7 +53,7 @@ export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "lo
         city: regForm.city.trim(),
       });
     } else {
-      registerGuest({
+      await registerGuest({
         firstName: regForm.firstName.trim(),
         lastName: regForm.lastName.trim(),
         email: regForm.email.trim(),

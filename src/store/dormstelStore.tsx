@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { stayNestApi } from "../lib/api";
 import {
   ATTRACTIONS as INITIAL_ATTRACTIONS,
   FACILITIES as INITIAL_FACILITIES,
@@ -392,11 +393,31 @@ function loadState(): DormstelAppState {
   }
 }
 
+export interface AdminSessionUser {
+  email: string;
+  name: string;
+  role: string;
+}
+
+const ADMIN_SESSION_KEY = "staynest_admin_session_v1";
+
+function loadAdminSession(): AdminSessionUser | null {
+  try {
+    const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+    return raw ? (JSON.parse(raw) as AdminSessionUser) : null;
+  } catch {
+    return null;
+  }
+}
+
 interface DormstelStoreContextValue {
   state: DormstelAppState;
+  adminUser: AdminSessionUser | null;
+  loginAdmin: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  logoutAdmin: () => void;
   loginGuest: (user: GuestUser) => void;
-  registerGuest: (user: RegisteredUser) => void;
-  authenticateGuest: (email: string, password: string) => { ok: boolean; error?: string };
+  registerGuest: (user: RegisteredUser) => Promise<void>;
+  authenticateGuest: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logoutGuest: () => void;
   addBooking: (input: NewBookingInput) => AdminReservation;
   markReservationPaid: (ref: string, method: string, paymentId: string) => void;
@@ -427,6 +448,9 @@ const DormstelStoreContext = createContext<DormstelStoreContextValue | null>(nul
 
 export function DormstelStoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<DormstelAppState>(loadState);
+  const [adminUser, setAdminUser] = useState<AdminSessionUser | null>(loadAdminSession);
+  const dbReadyRef = useRef(false);
+  const skipNextSyncRef = useRef(true);
 
   useEffect(() => {
     try {
@@ -435,6 +459,124 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
       // ignore storage quota errors
     }
   }, [state]);
+
+  // Bootstrap from MongoDB Atlas on initial mount (seed once if empty).
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await stayNestApi.bootstrap();
+        if (cancelled || !res.ok) return;
+
+        if (!res.initialized) {
+          const initial = createInitialState();
+          await stayNestApi.seed({
+            hotels: initial.hotels,
+            rooms: initial.rooms,
+            heroSlides: initial.heroSlides,
+            stats: initial.stats,
+            facilities: initial.facilities,
+            attractions: initial.attractions,
+            luxuries: initial.luxuries,
+            siteContent: initial.siteContent,
+            roomUnits: initial.roomUnits,
+            guests: initial.guests,
+            activity: initial.activity,
+            notifications: initial.notifications,
+            settings: initial.settings,
+            reservations: initial.reservations,
+          });
+          dbReadyRef.current = true;
+          skipNextSyncRef.current = false;
+          return;
+        }
+
+        if (res.state) {
+          const remote = res.state as Partial<DormstelAppState>;
+          skipNextSyncRef.current = true;
+          setState((prev) => ({
+            ...prev,
+            hotels: Array.isArray(remote.hotels) && remote.hotels.length ? remote.hotels : prev.hotels,
+            rooms: Array.isArray(remote.rooms) && remote.rooms.length ? remote.rooms : prev.rooms,
+            heroSlides:
+              Array.isArray(remote.heroSlides) && remote.heroSlides.length
+                ? remote.heroSlides
+                : prev.heroSlides,
+            stats: Array.isArray(remote.stats) && remote.stats.length ? remote.stats : prev.stats,
+            facilities:
+              Array.isArray(remote.facilities) && remote.facilities.length
+                ? remote.facilities
+                : prev.facilities,
+            attractions:
+              Array.isArray(remote.attractions) && remote.attractions.length
+                ? remote.attractions
+                : prev.attractions,
+            luxuries:
+              Array.isArray(remote.luxuries) && remote.luxuries.length ? remote.luxuries : prev.luxuries,
+            siteContent: remote.siteContent ? { ...prev.siteContent, ...remote.siteContent } : prev.siteContent,
+            roomUnits:
+              Array.isArray(remote.roomUnits) && remote.roomUnits.length ? remote.roomUnits : prev.roomUnits,
+            guests: Array.isArray(remote.guests) ? remote.guests : prev.guests,
+            activity: Array.isArray(remote.activity) ? remote.activity : prev.activity,
+            notifications: Array.isArray(remote.notifications) ? remote.notifications : prev.notifications,
+            settings: remote.settings ? { ...prev.settings, ...remote.settings } : prev.settings,
+            reservations: Array.isArray(remote.reservations) ? remote.reservations : prev.reservations,
+          }));
+          dbReadyRef.current = true;
+        }
+      } catch {
+        // Offline / local fallback: continue using localStorage
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Debounced sync of CMS/admin/operations state to MongoDB.
+  useEffect(() => {
+    if (!dbReadyRef.current) return;
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      stayNestApi
+        .saveState({
+          hotels: state.hotels,
+          rooms: state.rooms,
+          heroSlides: state.heroSlides,
+          stats: state.stats,
+          facilities: state.facilities,
+          attractions: state.attractions,
+          luxuries: state.luxuries,
+          siteContent: state.siteContent,
+          roomUnits: state.roomUnits,
+          guests: state.guests,
+          activity: state.activity,
+          notifications: state.notifications,
+          settings: state.settings,
+        })
+        .catch(() => {
+          // ignore network errors in offline mode
+        });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [
+    state.hotels,
+    state.rooms,
+    state.heroSlides,
+    state.stats,
+    state.facilities,
+    state.attractions,
+    state.luxuries,
+    state.siteContent,
+    state.roomUnits,
+    state.guests,
+    state.activity,
+    state.notifications,
+    state.settings,
+  ]);
 
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
@@ -497,9 +639,25 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
     });
   }, []);
 
-  const registerGuest = useCallback((user: RegisteredUser) => {
+  const registerGuest = useCallback(async (user: RegisteredUser) => {
     const fullName = `${user.firstName} ${user.lastName}`.trim() || "Guest";
     const { password, ...publicUser } = user;
+
+    try {
+      await stayNestApi.register({
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        phone: user.phone,
+        gender: user.gender,
+        emergencyContact: user.emergencyContact || "",
+        city: user.city || "",
+        password,
+      });
+    } catch {
+      // Fallback to local storage if backend is unreachable
+    }
+
     setState((prev) => {
       const existingCredIdx = (prev.registeredUsers || []).findIndex(
         (u) => u.email.toLowerCase() === user.email.toLowerCase()
@@ -557,7 +715,25 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
   }, []);
 
   const authenticateGuest = useCallback(
-    (email: string, password: string): { ok: boolean; error?: string } => {
+    async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await stayNestApi.login(email, password);
+        if (res && typeof res.ok === "boolean") {
+          if (!res.ok) {
+            return {
+              ok: false,
+              error: res.error || "Invalid email or password. Please register below.",
+            };
+          }
+          if (res.user) {
+            loginGuest(res.user as unknown as GuestUser);
+            return { ok: true };
+          }
+        }
+      } catch {
+        // Fallback to local credentials when backend is unreachable
+      }
+
       const list = state.registeredUsers || [];
       const found = list.find(
         (u) => u.email.toLowerCase() === email.trim().toLowerCase()
@@ -584,6 +760,36 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
       ...prev,
       currentUser: null,
     }));
+  }, []);
+
+  const loginAdmin = useCallback(
+    async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await stayNestApi.adminLogin(email, password);
+        if (res.ok && res.admin) {
+          setAdminUser(res.admin);
+          try {
+            localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(res.admin));
+          } catch {
+            // ignore storage errors
+          }
+          return { ok: true };
+        }
+        return { ok: false, error: res.error || "Invalid admin email or password." };
+      } catch {
+        return { ok: false, error: "Unable to reach authentication server." };
+      }
+    },
+    []
+  );
+
+  const logoutAdmin = useCallback(() => {
+    setAdminUser(null);
+    try {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {
+      // ignore
+    }
   }, []);
 
   const addBooking = useCallback((input: NewBookingInput): AdminReservation => {
@@ -678,6 +884,16 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
       };
     });
 
+    stayNestApi
+      .createReservation({
+        ...createdReservation,
+        hotelName: input.hotelName,
+        userEmail: input.email,
+      })
+      .catch(() => {
+        // ignore offline errors
+      });
+
     return createdReservation;
   }, []);
 
@@ -719,6 +935,15 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
           notifications: [nextNotification, ...prev.notifications].slice(0, 8),
         };
       });
+
+      stayNestApi
+        .updateReservation(ref, {
+          status: "Confirmed",
+          paymentStatus: "Paid",
+          paymentMethod: method,
+          paymentId,
+        })
+        .catch(() => {});
     },
     []
   );
@@ -728,6 +953,7 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
       ...prev,
       reservations: prev.reservations.filter((r) => r.ref !== ref),
     }));
+    stayNestApi.deleteReservation(ref).catch(() => {});
   }, []);
 
   const updateReservationStatus = useCallback((ref: string, status: ReservationStatus) => {
@@ -769,6 +995,7 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
         activity: [nextActivity, ...prev.activity].slice(0, 12),
       };
     });
+    stayNestApi.updateReservation(ref, { status }).catch(() => {});
   }, []);
 
   const cycleRoomUnitStatus = useCallback((roomNumber: string) => {
@@ -946,6 +1173,9 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
     <DormstelStoreContext.Provider
       value={{
         state,
+        adminUser,
+        loginAdmin,
+        logoutAdmin,
         loginGuest,
         registerGuest,
         authenticateGuest,
