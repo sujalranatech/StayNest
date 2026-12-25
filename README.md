@@ -98,10 +98,3 @@ StayNest/
 | `EMAIL_FROM` | Optional | Sender address (default: `Nivasa Concierge <concierge@nivasa.com>`) |
 
 ---
-
-## Deploying to Vercel
-
-1. Push the repository to GitHub (`.env` and `*.env` files are git-ignored).
-2. Import the project in **Vercel** (`Framework: Vite`, `Build Command: npm run build`, `Output Directory: dist`).
-3. Add `MONGODB_URI`, `MONGODB_DB`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `AUTH_SECRET` under **Vercel → Project Settings → Environment Variables**.
-4. In **MongoDB Atlas → Security → Network Access**, allow `0.0.0.0/0` so Vercel's serverless functions can connect.
