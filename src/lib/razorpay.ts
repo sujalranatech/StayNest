@@ -71,7 +71,7 @@ export async function openRazorpayDirect(params: {
       key: params.keyId || "rzp_test_1DP5mmOlF5G5ag",
       amount: payable * 100,
       currency: "INR",
-      name: params.propertyName || "StayNest",
+      name: params.propertyName || "Nivasa",
       description: `${params.roomName} (${params.bookingRef})`,
       prefill: {
         name: params.guestName,

@@ -1,12 +1,12 @@
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
 import { Link } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestAboutPage() {
+export function NivasaAboutPage() {
   const { state } = useDormstelStore();
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       {/* Editorial Hero */}
       <section style={{ background: "var(--sn-surface)", padding: "72px 0", borderBottom: "1px solid var(--sn-border)" }}>
         <div
@@ -44,7 +44,7 @@ export function StayNestAboutPage() {
           </div>
 
           <div className="sn-stay-img-wrap" style={{ aspectRatio: "4 / 3" }}>
-            <img src="/assets/staynest/auth-hero.png" alt="About StayNest" />
+            <img src="/assets/staynest/auth-hero.png" alt="About Nivasa" />
           </div>
         </div>
       </section>
@@ -108,6 +108,6 @@ export function StayNestAboutPage() {
           </div>
         </div>
       </section>
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

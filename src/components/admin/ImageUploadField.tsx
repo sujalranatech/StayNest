@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { stayNestApi } from "../../lib/api";
 
 interface ImageUploadFieldProps {
   label: string;
@@ -59,7 +60,12 @@ export function ImageUploadField({
     try {
       const dataUrl = await readAndResizeImage(file);
       setFileName(file.name);
-      onChange(dataUrl);
+      try {
+        const uploaded = await stayNestApi.uploadImage(dataUrl);
+        onChange(uploaded.ok && uploaded.url ? uploaded.url : dataUrl);
+      } catch {
+        onChange(dataUrl);
+      }
     } finally {
       setUploading(false);
       e.target.value = "";

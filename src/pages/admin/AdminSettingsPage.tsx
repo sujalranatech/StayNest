@@ -207,7 +207,7 @@ export function AdminSettingsPage() {
       <div className="lobby-card">
         <h2 className="lobby-card__title">Razorpay Payment Gateway (Test Mode)</h2>
         <div className="lobby-card__sub">
-          By default, StayNest uses the built-in Razorpay Test Sandbox (Card, UPI, NetBanking &amp;
+          By default, Nivasa uses the built-in Razorpay Test Sandbox (Card, UPI, NetBanking &amp;
           Wallets — no mobile number needed). Enable external Razorpay Checkout below if you have
           your own <code>rzp_test_...</code> key.
         </div>

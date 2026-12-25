@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "login" | "register" }) {
+export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "login" | "register" }) {
   const { state, authenticateGuest, registerGuest, loginGuest, logoutGuest } = useDormstelStore();
   const { search, navigate } = useRouter();
   const params = new URLSearchParams(search);
@@ -68,7 +68,7 @@ export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "lo
   };
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       <section style={{ padding: "56px 0 88px" }}>
         <div
           style={{
@@ -94,7 +94,7 @@ export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "lo
           >
             <img
               src="/assets/staynest/auth-hero.png"
-              alt="StayNest Guest Sanctuary"
+              alt="Nivasa Guest Sanctuary"
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
             />
             <div
@@ -119,7 +119,7 @@ export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "lo
                   marginBottom: "8px",
                 }}
               >
-                StayNest Guest Access
+                Nivasa Guest Access
               </p>
               <h2 className="sn-display" style={{ fontSize: "2.2rem", lineHeight: 1.1, margin: 0 }}>
                 Your personal sanctuary awaits.
@@ -229,7 +229,7 @@ export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "lo
               <>
                 <p className="sn-eyebrow">Login</p>
                 <h1 className="sn-display mt-1" style={{ fontSize: "2.2rem", color: "var(--sn-ink)" }}>
-                  Sign in to StayNest
+                  Sign in to Nivasa
                 </h1>
                 <p style={{ fontSize: "0.88rem", color: "var(--sn-muted)", marginBottom: "22px" }}>
                   Enter your email and password to book a stay.
@@ -455,6 +455,6 @@ export function StayNestLoginPage({ initialMode = "login" }: { initialMode?: "lo
           </div>
         </div>
       </section>
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

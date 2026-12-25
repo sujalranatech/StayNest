@@ -38,7 +38,7 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
   const isWebsiteEditor = current.startsWith("site-");
 
   useEffect(() => {
-    document.title = `${title} · ${state.settings.propertyName} — StayNest OS`;
+    document.title = `${title} · ${state.settings.propertyName} — Nivasa OS`;
     try {
       localStorage.setItem("ack-theme", theme);
     } catch {
@@ -110,14 +110,14 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
       items: [
         {
           key: "site-hotels" as const,
-          label: "Hotels (/hotels & /stays)",
+          label: "Hotels",
           href: "/admin/site-hotels",
           badge: state.hotels.length,
           icon: "building",
         },
         {
           key: "site-rooms" as const,
-          label: "Suites & Pricing (/hotels/:id)",
+          label: "Suites & Pricing",
           href: "/admin/site-rooms",
           badge: state.rooms.length,
           icon: "bed",
@@ -226,12 +226,14 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
           <div className="lobby__brand">
             <img
               src="/assets/staynest/logo-mark.png"
-              alt="StayNest"
+              alt="Nivasa"
               style={{ width: 34, height: 34, borderRadius: 8, flexShrink: 0 }}
             />
             <div>
-              <div className="lobby__brand-name">{state.settings.propertyName}</div>
-              <div className="lobby__brand-sub">StayNest · Hotel OS</div>
+              <div className="lobby__brand-name">
+                {state.settings.propertyName === "StayNest" ? "Nivasa" : state.settings.propertyName}
+              </div>
+              <div className="lobby__brand-sub">Nivasa · Hotel OS</div>
             </div>
           </div>
 

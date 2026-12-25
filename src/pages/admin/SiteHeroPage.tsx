@@ -5,7 +5,7 @@ import type { HeroSlide } from "../../data/dormstelData";
 import { Link } from "../../router";
 import { type SiteContent, type StatItem, useDormstelStore } from "../../store/dormstelStore";
 
-export function SiteHeroPage() {
+export function SiteHeroPage({ editSlideId }: { editSlideId?: number } = {}) {
   const { state, updateHeroSlides, updateStats, updateSiteContent } = useDormstelStore();
   const [draftContentState, setDraftContent] = useState<SiteContent | null>(null);
   const [draftSlidesState, setDraftSlides] = useState<HeroSlide[] | null>(null);
@@ -39,6 +39,128 @@ export function SiteHeroPage() {
     setSavedNotice(false);
   };
 
+  const editingSlide =
+    editSlideId !== undefined ? draftSlides.find((s) => s.id === editSlideId) : undefined;
+
+  if (editSlideId !== undefined) {
+    return (
+      <AdminLayout title={editingSlide ? `Edit Slide: ${editingSlide.title}` : "Edit Slide"} current="site-hero">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <Link to="/admin/site-hero" className="lobby-btn mb-2" style={{ display: "inline-flex" }}>
+              ← Back to Home, About &amp; Contact
+            </Link>
+            <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-text-1)", margin: 0 }}>
+              {editingSlide ? `Edit Slide: ${editingSlide.title || "Untitled"}` : "Slide not found"}
+            </h1>
+          </div>
+          {editingSlide && draftSlides.length > 1 && (
+            <button
+              type="button"
+              className="lobby-btn"
+              style={{ color: "var(--c-danger)" }}
+              onClick={() => {
+                const next = draftSlides.filter((s) => s.id !== editingSlide.id);
+                setDraftSlides(next);
+                updateHeroSlides(next);
+                setIsDirty(false);
+              }}
+            >
+              Remove Slide
+            </button>
+          )}
+        </div>
+
+        {editingSlide ? (
+          <div className="lobby-card">
+            <div className="row g-3 align-items-center">
+              <div className="col-12 col-md-4">
+                <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  Subtitle
+                </label>
+                <input
+                  type="text"
+                  className="lobby-input"
+                  placeholder="Subtitle"
+                  value={editingSlide.subtitle}
+                  onChange={(e) => {
+                    setDraftSlides(
+                      draftSlides.map((s) =>
+                        s.id === editingSlide.id ? { ...s, subtitle: e.target.value } : s
+                      )
+                    );
+                    markDirty();
+                  }}
+                />
+              </div>
+              <div className="col-12 col-md-4">
+                <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  Headline
+                </label>
+                <input
+                  type="text"
+                  className="lobby-input"
+                  placeholder="Headline"
+                  value={editingSlide.title}
+                  onChange={(e) => {
+                    setDraftSlides(
+                      draftSlides.map((s) =>
+                        s.id === editingSlide.id ? { ...s, title: e.target.value } : s
+                      )
+                    );
+                    markDirty();
+                  }}
+                />
+              </div>
+              <div className="col-12 col-md-4">
+                <ImageUploadField
+                  label="Banner Image"
+                  value={editingSlide.image}
+                  onChange={(img) => {
+                    setDraftSlides(
+                      draftSlides.map((s) =>
+                        s.id === editingSlide.id ? { ...s, image: img } : s
+                      )
+                    );
+                    markDirty();
+                  }}
+                  previewHeight={84}
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="lobby-card">This hero slide could not be found.</div>
+        )}
+
+        <div
+          className="lobby-card d-flex flex-wrap justify-content-between align-items-center gap-3"
+          style={{ position: "sticky", bottom: "16px", zIndex: 20, boxShadow: "0 8px 28px rgba(0,0,0,0.12)" }}
+        >
+          <div style={{ fontSize: "0.86rem" }}>
+            {savedNotice ? (
+              <span className="lobby-pill lobby-pill--success">Saved &amp; published to website</span>
+            ) : isDirty ? (
+              <span className="lobby-pill lobby-pill--warning">Unsaved changes</span>
+            ) : (
+              <span style={{ color: "var(--c-text-3)" }}>All changes are published</span>
+            )}
+          </div>
+          <div className="d-flex gap-2">
+            {isDirty && (
+              <button type="button" className="lobby-btn" onClick={handleDiscard}>
+                Discard
+              </button>
+            )}
+            <button type="button" className="lobby-btn lobby-btn--primary" onClick={handleSave}>
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout title="Hero, About & Contact" current="site-hero">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -47,7 +169,7 @@ export function SiteHeroPage() {
             Home, About &amp; Contact Pages
           </h1>
           <p style={{ fontSize: "0.86rem", color: "var(--c-text-3)", margin: "4px 0 0" }}>
-            Controls the <strong>Home Page (/)</strong> hero &amp; stats, <strong>About Page (/about)</strong> story, and sitewide <strong>Header &amp; Footer</strong>. Click <strong>Save Changes</strong> to publish.
+            Controls the <strong>Home Page</strong> hero &amp; stats, <strong>About Page</strong> story, and sitewide <strong>Header &amp; Footer</strong>. Click <strong>Save Changes</strong> to publish.
           </p>
         </div>
         <Link to="/" className="lobby-btn">
@@ -122,8 +244,8 @@ export function SiteHeroPage() {
                 {
                   id: Date.now(),
                   image: "/assets/images/banners/banner-1.webp",
-                  alt: "Explore StayNest",
-                  subtitle: "Explore StayNest",
+                  alt: "Explore Nivasa",
+                  subtitle: "Explore Nivasa",
                   title: "New Hero Slide Headline",
                   ctaLabel: "BOOK NOW",
                   ctaTo: "/rooms",
@@ -147,71 +269,49 @@ export function SiteHeroPage() {
                 background: "var(--c-surface)",
               }}
             >
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <strong style={{ color: "var(--c-text-1)", fontSize: "0.86rem" }}>
-                  Slide #{idx + 1}
-                </strong>
-                {draftSlides.length > 1 && (
-                  <button
-                    type="button"
-                    className="lobby-btn"
-                    style={{ padding: "3px 8px", fontSize: "0.74rem", color: "var(--c-danger)" }}
-                    onClick={() => {
-                      setDraftSlides(draftSlides.filter((s) => s.id !== slide.id));
-                      markDirty();
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div className="d-flex align-items-center gap-3">
+                  <img
+                    src={slide.image}
+                    alt={slide.title}
+                    style={{
+                      width: 64,
+                      height: 44,
+                      objectFit: "cover",
+                      borderRadius: "8px",
+                      border: "1px solid var(--c-border)",
                     }}
+                  />
+                  <div>
+                    <strong style={{ color: "var(--c-text-1)", fontSize: "0.9rem" }}>
+                      Slide #{idx + 1}: {slide.title || "Untitled"}
+                    </strong>
+                    <div style={{ fontSize: "0.78rem", color: "var(--c-text-3)" }}>
+                      {slide.subtitle}
+                    </div>
+                  </div>
+                </div>
+                <div className="d-flex gap-2">
+                  <Link
+                    to={`/admin/site-hero/slide/${slide.id}`}
+                    className="lobby-btn lobby-btn--primary"
+                    style={{ padding: "4px 10px", fontSize: "0.76rem" }}
                   >
-                    Remove
-                  </button>
-                )}
-              </div>
-              <div className="row g-2 align-items-center">
-                <div className="col-12 col-md-4">
-                  <input
-                    type="text"
-                    className="lobby-input"
-                    placeholder="Subtitle"
-                    value={slide.subtitle}
-                    onChange={(e) => {
-                      setDraftSlides(
-                        draftSlides.map((s) =>
-                          s.id === slide.id ? { ...s, subtitle: e.target.value } : s
-                        )
-                      );
-                      markDirty();
-                    }}
-                  />
-                </div>
-                <div className="col-12 col-md-4">
-                  <input
-                    type="text"
-                    className="lobby-input"
-                    placeholder="Headline"
-                    value={slide.title}
-                    onChange={(e) => {
-                      setDraftSlides(
-                        draftSlides.map((s) =>
-                          s.id === slide.id ? { ...s, title: e.target.value } : s
-                        )
-                      );
-                      markDirty();
-                    }}
-                  />
-                </div>
-                <div className="col-12 col-md-4">
-                  <ImageUploadField
-                    label="Banner Image"
-                    value={slide.image}
-                    onChange={(img) => {
-                      setDraftSlides(
-                        draftSlides.map((s) =>
-                          s.id === slide.id ? { ...s, image: img } : s
-                        )
-                      );
-                      markDirty();
-                    }}
-                    previewHeight={68}
-                  />
+                    Edit
+                  </Link>
+                  {draftSlides.length > 1 && (
+                    <button
+                      type="button"
+                      className="lobby-btn"
+                      style={{ padding: "4px 10px", fontSize: "0.76rem", color: "var(--c-danger)" }}
+                      onClick={() => {
+                        setDraftSlides(draftSlides.filter((s) => s.id !== slide.id));
+                        markDirty();
+                      }}
+                    >
+                      Remove
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

@@ -26,6 +26,17 @@ const reservationSchema = new mongoose.Schema(
       enum: ["Paid", "Unpaid", "Refunded"],
       default: "Paid",
     },
+    refundStatus: {
+      type: String,
+      enum: ["None", "Pending", "Refunded"],
+      default: "None",
+    },
+    discountCode: { type: String, default: "" },
+    discountAmount: { type: Number, default: 0 },
+    cancellationPolicy: {
+      type: String,
+      default: "Free cancellation up to 48 hours before check-in.",
+    },
     paymentMethod: { type: String, default: "Razorpay" },
     paymentId: { type: String, default: "" },
     total: { type: Number, required: true, min: 0 },

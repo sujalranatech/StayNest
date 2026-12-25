@@ -1,10 +1,9 @@
 import React, { useRef, useState } from "react";
-import { BookingModal, type BookingTarget } from "../components/BookingModal";
-import { StayNestFooter } from "../components/StayNestFooter";
+import { NivasaFooter } from "../components/NivasaFooter";
 import { addDaysToIso, getTomorrowIso } from "../lib/dateUtils";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
-import "../styles/staynest.css";
+import "../styles/nivasa.css";
 
 const FEATURE_ITEMS = [
   {
@@ -29,17 +28,18 @@ const FEATURE_ITEMS = [
   },
 ];
 
-export function StayNestHomePage() {
+export function NivasaHomePage() {
   const { state, logoutGuest } = useDormstelStore();
   const { navigate } = useRouter();
   const user = state.currentUser;
   const tomorrowIso = getTomorrowIso();
   const carouselRef = useRef<HTMLDivElement>(null);
-  const [selectedRoom, setSelectedRoom] = useState(state.rooms[0]?.name || "Premium Dorms");
+  const [selectedHotelSlug, setSelectedHotelSlug] = useState<string>("all");
   const [checkIn, setCheckIn] = useState(tomorrowIso);
   const [checkOut, setCheckOut] = useState(() => addDaysToIso(tomorrowIso, 2));
   const [askQuery, setAskQuery] = useState("");
-  const [bookingTarget, setBookingTarget] = useState<BookingTarget | null>(null);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const primarySlide = state.heroSlides[0];
   const heroBg =
@@ -49,32 +49,37 @@ export function StayNestHomePage() {
 
   const handleSearchReserve = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      navigate("/login?reason=booking&redirect=/");
+    const query = `?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}&rooms=1`;
+    if (selectedHotelSlug !== "all") {
+      navigate(`/hotels/${selectedHotelSlug}${query}`);
       return;
     }
-    const matched = state.rooms.find((r) => r.name === selectedRoom) || state.rooms[0];
-    if (!matched) return;
-    setBookingTarget({
-      hotelName: matched.hotelName,
-      roomName: matched.name,
-      roomPrice: matched.priceFormatted,
-    });
+    navigate(`/hotels${query}`);
   };
 
   const handleAskSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = askQuery.trim().toLowerCase();
     if (!q) {
-      navigate("/rooms");
+      navigate("/hotels");
+      return;
+    }
+    const matchedHotel = state.hotels.find(
+      (h) => h.name.toLowerCase().includes(q) || h.location.toLowerCase().includes(q)
+    );
+    if (matchedHotel) {
+      navigate(`/hotels/${matchedHotel.slug}`);
       return;
     }
     const matchedRoom = state.rooms.find((r) => r.name.toLowerCase().includes(q));
     if (matchedRoom) {
-      navigate(`/rooms/${matchedRoom.slug}`);
+      const hotelForRoom = state.hotels.find(
+        (h) => h.name.toLowerCase() === matchedRoom.hotelName.toLowerCase()
+      );
+      navigate(hotelForRoom ? `/hotels/${hotelForRoom.slug}` : "/hotels");
       return;
     }
-    navigate("/rooms");
+    navigate("/hotels");
   };
 
   return (
@@ -86,27 +91,24 @@ export function StayNestHomePage() {
           <Link
             to="/"
             className="d-flex align-items-center gap-2 text-decoration-none"
-            aria-label="StayNest home"
+            aria-label="Nivasa home"
           >
             <img src="/assets/staynest/logo-mark.png" alt="" style={{ width: 36, height: 36 }} />
             <span
               className="sn-display"
               style={{ fontSize: "1.6rem", color: "var(--sn-primary)", lineHeight: 1 }}
             >
-              StayNest
+              Nivasa
             </span>
           </Link>
 
           <nav aria-label="Primary">
             <ul className="sn-nav-links">
               <li>
-                <Link to="/stays">Stays</Link>
+                <Link to="/hotels">Hotels</Link>
               </li>
               <li>
                 <Link to="/destinations">Destinations</Link>
-              </li>
-              <li>
-                <Link to="/hotels">Hotels</Link>
               </li>
               <li>
                 <Link to="/about">About Us</Link>
@@ -115,6 +117,15 @@ export function StayNestHomePage() {
           </nav>
 
           <div className="d-flex align-items-center gap-3">
+            <button
+              type="button"
+              className="sn-btn-outline d-lg-none"
+              style={{ padding: "6px 12px" }}
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              aria-label="Toggle menu"
+            >
+              ☰
+            </button>
             {user ? (
               <>
                 <Link
@@ -156,6 +167,28 @@ export function StayNestHomePage() {
             )}
           </div>
         </div>
+        {mobileMenuOpen && (
+          <div
+            className="d-lg-none"
+            style={{
+              background: "rgba(253, 250, 246, 0.98)",
+              borderBottom: "1px solid var(--sn-border)",
+              padding: "12px 24px 16px",
+            }}
+          >
+            <div className="d-flex flex-column gap-2">
+              <Link to="/hotels" onClick={() => setMobileMenuOpen(false)} style={{ padding: "6px 0", color: "var(--sn-ink)", fontWeight: 600, textDecoration: "none" }}>
+                Hotels
+              </Link>
+              <Link to="/destinations" onClick={() => setMobileMenuOpen(false)} style={{ padding: "6px 0", color: "var(--sn-ink)", fontWeight: 500, textDecoration: "none" }}>
+                Destinations
+              </Link>
+              <Link to="/about" onClick={() => setMobileMenuOpen(false)} style={{ padding: "6px 0", color: "var(--sn-ink)", fontWeight: 500, textDecoration: "none" }}>
+                About Us
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Hero Section */}
@@ -187,7 +220,7 @@ export function StayNestHomePage() {
 
         <div className="sn-hero-inner">
           <div style={{ maxWidth: "660px" }}>
-            <p className="sn-eyebrow">Welcome to StayNest &bull; {state.settings.propertyName}</p>
+            <p className="sn-eyebrow">Welcome to Nivasa &bull; {state.settings.propertyName}</p>
             <h1
               className="sn-display mt-3"
               style={{
@@ -225,15 +258,16 @@ export function StayNestHomePage() {
           <div style={{ maxWidth: "960px", width: "100%" }} className="d-flex flex-column gap-3">
             <form className="sn-search-bar" onSubmit={handleSearchReserve}>
               <div className="sn-search-field">
-                <label htmlFor="snRoomSelect">Destination / Stay</label>
+                <label htmlFor="snHotelSelect">Choose Hotel</label>
                 <select
-                  id="snRoomSelect"
-                  value={selectedRoom}
-                  onChange={(e) => setSelectedRoom(e.target.value)}
+                  id="snHotelSelect"
+                  value={selectedHotelSlug}
+                  onChange={(e) => setSelectedHotelSlug(e.target.value)}
                 >
-                  {state.rooms.map((r) => (
-                    <option key={r.slug} value={r.name}>
-                      {r.name} — {r.priceDisplay}
+                  <option value="all">All Hotels &amp; Sanctuaries</option>
+                  {state.hotels.map((h) => (
+                    <option key={h.slug} value={h.slug}>
+                      {h.name} — {h.shortLocation}
                     </option>
                   ))}
                 </select>
@@ -286,7 +320,7 @@ export function StayNestHomePage() {
                   background: "var(--sn-accent-pale)",
                 }}
               >
-                Ask StayNest
+                Ask Nivasa
               </span>
               <input
                 type="text"
@@ -303,7 +337,7 @@ export function StayNestHomePage() {
       </section>
 
       {/* Feature Strip */}
-      <section aria-label="Why StayNest" style={{ background: "rgba(244, 237, 224, 0.65)", padding: "56px 0" }}>
+      <section aria-label="Why Nivasa" style={{ background: "rgba(244, 237, 224, 0.65)", padding: "56px 0" }}>
         <div
           style={{
             maxWidth: "1440px",
@@ -405,31 +439,21 @@ export function StayNestHomePage() {
                     {room.hotelName} &bull; {room.beds}
                   </div>
                   <div className="d-flex gap-2 mt-3">
-                    <button
-                      type="button"
-                      className="sn-btn-primary"
-                      style={{ padding: "8px 14px", fontSize: "0.8rem" }}
-                      onClick={() => {
-                        if (!user) {
-                          navigate(`/login?reason=booking&redirect=/rooms/${room.slug}`);
-                          return;
-                        }
-                        setBookingTarget({
-                          hotelName: room.hotelName,
-                          roomName: room.name,
-                          roomPrice: room.priceFormatted,
-                        });
-                      }}
-                    >
-                      {user ? "Reserve" : "Login to Book"}
-                    </button>
-                    <Link
-                      to={`/rooms/${room.slug}`}
-                      className="sn-btn-outline"
-                      style={{ padding: "8px 14px", fontSize: "0.8rem" }}
-                    >
-                      Details
-                    </Link>
+                    {(() => {
+                      const matchedHotel =
+                        state.hotels.find(
+                          (h) => h.name.toLowerCase() === room.hotelName.toLowerCase()
+                        ) || state.hotels[0];
+                      return (
+                        <Link
+                          to={matchedHotel ? `/hotels/${matchedHotel.slug}` : "/hotels"}
+                          className="sn-btn-primary"
+                          style={{ padding: "8px 14px", fontSize: "0.8rem" }}
+                        >
+                          Book at Hotel →
+                        </Link>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>
@@ -535,19 +559,147 @@ export function StayNestHomePage() {
             {state.siteContent.aboutDescription.slice(0, 220)}…
           </p>
           <div className="mt-4 d-flex justify-content-center gap-3 flex-wrap">
-            <Link to="/stays" className="sn-btn-primary" style={{ padding: "14px 28px" }}>
-              Explore Stays
+            <Link to="/hotels" className="sn-btn-primary" style={{ padding: "14px 28px" }}>
+              Explore Hotels &amp; Book →
             </Link>
-            <Link to="/hotels" className="sn-btn-outline" style={{ padding: "14px 28px" }}>
-              Our Hotels
+            <Link to="/destinations" className="sn-btn-outline" style={{ padding: "14px 28px" }}>
+              View Destinations
             </Link>
           </div>
         </div>
       </section>
 
-      <StayNestFooter />
+      {/* Guest FAQ */}
+      <section style={{ padding: "64px 0", borderTop: "1px solid var(--sn-border)" }}>
+        <div style={{ maxWidth: "920px", margin: "0 auto", padding: "0 24px" }}>
+          <div className="text-center mb-4">
+            <p className="sn-eyebrow">Good to Know</p>
+            <h2 className="sn-display mt-1" style={{ fontSize: "clamp(1.9rem, 3.5vw, 2.6rem)" }}>
+              Frequently Asked Questions
+            </h2>
+          </div>
+          <div className="d-flex flex-column gap-3">
+            {[
+              {
+                q: "What are the check-in and check-out timings?",
+                a: `Standard check-in is at ${state.settings.checkInTime || "14"}:00 and check-out is at ${state.settings.checkOutTime || "11"}:00. Early check-in or late check-out is available on request subject to room availability.`,
+              },
+              {
+                q: "What is your cancellation and refund policy?",
+                a: "We offer free cancellation up to 48 hours before check-in. Paid bookings cancelled within the free window are marked for instant refund in your My Bookings page.",
+              },
+              {
+                q: "Is government ID proof required at check-in?",
+                a: "Yes, all adult guests are requested to present a valid government-issued photo ID (Aadhaar, Passport, or Driving License) at check-in.",
+              },
+              {
+                q: "Do you have promo codes for direct bookings?",
+                a: "Yes! Use code NIVASA10 for 10% off direct website bookings, or LONGSTAY15 for 15% off stays of 3 nights or more.",
+              },
+            ].map((item, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={item.q}
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid var(--sn-border)",
+                    borderRadius: "18px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "16px",
+                      padding: "18px 22px",
+                      border: 0,
+                      background: "transparent",
+                      textAlign: "left",
+                      cursor: "pointer",
+                      fontWeight: 700,
+                      color: "var(--sn-ink)",
+                      fontSize: "0.98rem",
+                    }}
+                  >
+                    <span>{item.q}</span>
+                    <span
+                      style={{
+                        fontSize: "1.2rem",
+                        lineHeight: 1,
+                        color: "var(--sn-primary)",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {isOpen ? "−" : "+"}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <p
+                      style={{
+                        color: "var(--sn-muted)",
+                        margin: 0,
+                        padding: "0 22px 18px",
+                        fontSize: "0.9rem",
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      {item.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-      <BookingModal target={bookingTarget} onClose={() => setBookingTarget(null)} />
+      <a
+        href="https://wa.me/919712925916?text=Hi%20Nivasa%20Concierge%2C%20I%20would%20like%20help%20with%20a%20booking."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp with Nivasa Concierge"
+        style={{
+          position: "fixed",
+          right: "20px",
+          bottom: "20px",
+          zIndex: 60,
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "8px",
+          padding: "11px 18px",
+          borderRadius: "999px",
+          background: "#1a2e20",
+          color: "#ffffff",
+          fontWeight: 600,
+          fontSize: "0.86rem",
+          textDecoration: "none",
+          boxShadow: "0 12px 28px rgba(0,0,0,0.22)",
+        }}
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+        <span>WhatsApp Concierge</span>
+      </a>
+
+      <NivasaFooter />
     </div>
   );
 }

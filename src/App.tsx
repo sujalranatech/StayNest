@@ -1,15 +1,15 @@
 import { useEffect } from "react";
 import { PaymentGatewayProvider } from "./components/RazorpaySandboxModal";
-import { StayNestAboutPage } from "./pages/StayNestAboutPage";
-import { StayNestBookingsPage } from "./pages/StayNestBookingsPage";
-import { StayNestDestinationsPage } from "./pages/StayNestDestinationsPage";
-import { StayNestHomePage } from "./pages/StayNestHomePage";
-import { StayNestHotelDetailPage } from "./pages/StayNestHotelDetailPage";
-import { StayNestHotelsPage } from "./pages/StayNestHotelsPage";
-import { StayNestLoginPage } from "./pages/StayNestLoginPage";
-import { StayNestRoomDetailPage } from "./pages/StayNestRoomDetailPage";
-import { StayNestStaysPage } from "./pages/StayNestStaysPage";
-import { StayNestThankYouPage } from "./pages/StayNestThankYouPage";
+import { NivasaAboutPage } from "./pages/NivasaAboutPage";
+import { NivasaBookingsPage } from "./pages/NivasaBookingsPage";
+import { NivasaDestinationsPage } from "./pages/NivasaDestinationsPage";
+import { NivasaHomePage } from "./pages/NivasaHomePage";
+import { NivasaHotelDetailPage } from "./pages/NivasaHotelDetailPage";
+import { NivasaHotelsPage } from "./pages/NivasaHotelsPage";
+import { NivasaLoginPage } from "./pages/NivasaLoginPage";
+import { NivasaRoomDetailPage } from "./pages/NivasaRoomDetailPage";
+import { NivasaStaysPage } from "./pages/NivasaStaysPage";
+import { NivasaThankYouPage } from "./pages/NivasaThankYouPage";
 import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
 import { AdminGuestsPage } from "./pages/admin/AdminGuestsPage";
 import { AdminReportsPage } from "./pages/admin/AdminReportsPage";
@@ -39,20 +39,20 @@ function AppRoutes() {
   useEffect(() => {
     if (isAdminRoute) return;
     const titles: Record<string, string> = {
-      "/": "StayNest — Curated Stays & Sanctuaries",
-      "/stays": "Curated Stays | StayNest",
-      "/destinations": "Destinations | StayNest",
-      "/attractions": "Destinations | StayNest",
-      "/hotels": "Our Hotels | StayNest",
-      "/rooms": "Rooms & Suites | StayNest",
-      "/about": "About Us | StayNest",
-      "/login": "Login | StayNest",
-      "/register": "Register | StayNest",
-      "/bookings": "My Bookings | StayNest",
-      "/my-bookings": "My Bookings | StayNest",
-      "/thank-you": "Reservation Received | StayNest",
+      "/": "Nivasa — Curated Stays & Sanctuaries",
+      "/stays": "Curated Stays | Nivasa",
+      "/destinations": "Destinations | Nivasa",
+      "/attractions": "Destinations | Nivasa",
+      "/hotels": "Our Hotels | Nivasa",
+      "/rooms": "Rooms & Suites | Nivasa",
+      "/about": "About Us | Nivasa",
+      "/login": "Login | Nivasa",
+      "/register": "Register | Nivasa",
+      "/bookings": "My Bookings | Nivasa",
+      "/my-bookings": "My Bookings | Nivasa",
+      "/thank-you": "Reservation Received | Nivasa",
     };
-    document.title = titles[normalized] || "StayNest";
+    document.title = titles[normalized] || "Nivasa";
   }, [normalized, isAdminRoute]);
 
   if (normalized === "/sign-in") return <SignInPage />;
@@ -73,60 +73,76 @@ function AppRoutes() {
   if (normalized === "/admin/reports" || normalized === "/app/reports") return <AdminReportsPage />;
   if (normalized === "/admin/settings" || normalized === "/app/settings") return <AdminSettingsPage />;
   if (normalized === "/admin/site-hotels") return <SiteHotelsPage />;
+  if (normalized.startsWith("/admin/site-hotels/")) {
+    return <SiteHotelsPage editSlug={normalized.replace("/admin/site-hotels/", "")} />;
+  }
   if (normalized === "/admin/site-rooms") return <SiteRoomsPage />;
+  if (normalized.startsWith("/admin/site-rooms/")) {
+    return <SiteRoomsPage editSlug={normalized.replace("/admin/site-rooms/", "")} />;
+  }
   if (normalized === "/admin/site-hero") return <SiteHeroPage />;
+  if (normalized.startsWith("/admin/site-hero/slide/")) {
+    return <SiteHeroPage editSlideId={Number(normalized.replace("/admin/site-hero/slide/", ""))} />;
+  }
   if (normalized === "/admin/site-features") return <SiteFeaturesPage />;
+  if (normalized.startsWith("/admin/site-features/attraction/")) {
+    return (
+      <SiteFeaturesPage
+        editAttractionIdx={Number(normalized.replace("/admin/site-features/attraction/", ""))}
+      />
+    );
+  }
 
   if (normalized === "/" || normalized === "/index.html") {
-    return <StayNestHomePage />;
+    return <NivasaHomePage />;
   }
   if (normalized === "/stays") {
-    return <StayNestStaysPage mode="stays" />;
+    return <NivasaStaysPage mode="stays" />;
   }
   if (normalized === "/rooms" || normalized === "/room-list.html") {
-    return <StayNestStaysPage mode="rooms" />;
+    return <NivasaStaysPage mode="rooms" />;
   }
   if (normalized === "/destinations" || normalized === "/attractions" || normalized === "/attraction-list.html") {
-    return <StayNestDestinationsPage />;
+    return <NivasaDestinationsPage />;
   }
   if (normalized === "/hotels" || normalized === "/hotel-list.html") {
-    return <StayNestHotelsPage />;
+    return <NivasaHotelsPage />;
   }
   if (normalized === "/about") {
-    return <StayNestAboutPage />;
+    return <NivasaAboutPage />;
   }
   if (normalized === "/login" || normalized === "/guest-login") {
-    return <StayNestLoginPage initialMode="login" />;
+    return <NivasaLoginPage initialMode="login" />;
   }
   if (normalized === "/register") {
-    return <StayNestLoginPage initialMode="register" />;
+    return <NivasaLoginPage initialMode="register" />;
   }
   if (normalized === "/bookings" || normalized === "/my-bookings") {
-    return <StayNestBookingsPage />;
+    return <NivasaBookingsPage />;
   }
   if (normalized === "/hotel-detail.html") {
-    return <StayNestHotelDetailPage />;
+    return <NivasaHotelDetailPage />;
   }
   if (normalized.startsWith("/hotels/")) {
-    return <StayNestHotelDetailPage slug={normalized.replace("/hotels/", "")} />;
+    return <NivasaHotelDetailPage slug={normalized.replace("/hotels/", "")} />;
   }
   if (normalized === "/room-detail-premium-dorms.html") {
-    return <StayNestRoomDetailPage slug="premium-dorms" />;
+    return <NivasaRoomDetailPage slug="premium-dorms" />;
   }
   if (normalized === "/room-detail-supreme-room.html") {
-    return <StayNestRoomDetailPage slug="supreme-room" />;
+    return <NivasaRoomDetailPage slug="supreme-room" />;
   }
   if (normalized === "/room-detail-deluxe-room.html") {
-    return <StayNestRoomDetailPage slug="deluxe-room" />;
+    return <NivasaRoomDetailPage slug="deluxe-room" />;
   }
   if (normalized.startsWith("/rooms/")) {
-    return <StayNestRoomDetailPage slug={normalized.replace("/rooms/", "")} />;
+    return <NivasaRoomDetailPage slug={normalized.replace("/rooms/", "")} />;
   }
   if (normalized === "/thank-you" || normalized === "/thankyou.html") {
-    return <StayNestThankYouPage />;
+    return <NivasaThankYouPage />;
   }
 
-  return <StayNestHomePage />;
+  return <NivasaHomePage />;
 }
 
 export function App() {

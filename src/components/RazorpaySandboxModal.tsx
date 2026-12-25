@@ -176,7 +176,7 @@ export function PaymentGatewayProvider({ children }: { children: React.ReactNode
                   />
                   <div>
                     <div style={{ fontWeight: 700, fontSize: "1.05rem" }}>
-                      {state.settings.propertyName || "StayNest"}
+                      {state.settings.propertyName || "Nivasa"}
                     </div>
                     <div style={{ fontSize: "0.72rem", opacity: 0.78 }}>
                       Ref: {activeReq.bookingRef}

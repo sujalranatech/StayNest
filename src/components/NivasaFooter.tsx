@@ -1,7 +1,7 @@
 import { Link } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestFooter() {
+export function NivasaFooter() {
   const { state } = useDormstelStore();
 
   return (
@@ -32,7 +32,7 @@ export function StayNestFooter() {
                 className="sn-display"
                 style={{ fontSize: "1.6rem", color: "var(--sn-primary)", lineHeight: 1 }}
               >
-                StayNest
+                Nivasa
               </span>
             </Link>
             <p
@@ -58,14 +58,11 @@ export function StayNestFooter() {
           {/* Explore Column */}
           <div className="d-flex flex-column gap-2" style={{ fontSize: "0.88rem" }}>
             <strong style={{ color: "var(--sn-ink)", marginBottom: "4px" }}>Explore</strong>
-            <Link to="/stays" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
-              Stays
+            <Link to="/hotels" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
+              Hotels
             </Link>
             <Link to="/destinations" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
               Destinations
-            </Link>
-            <Link to="/hotels" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
-              Hotels
             </Link>
             <Link to="/about" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
               About Us
@@ -119,7 +116,7 @@ export function StayNestFooter() {
             color: "var(--sn-muted)",
           }}
         >
-          <span>&copy; {new Date().getFullYear()} StayNest. All rights reserved.</span>
+          <span>&copy; {new Date().getFullYear()} Nivasa. All rights reserved.</span>
           <span>{state.siteContent.footerAddress}</span>
         </div>
       </div>

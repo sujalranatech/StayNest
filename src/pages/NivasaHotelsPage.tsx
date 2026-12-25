@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
 import { addDaysToIso, getTomorrowIso } from "../lib/dateUtils";
 import { Link } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestHotelsPage() {
+export function NivasaHotelsPage() {
   const { state } = useDormstelStore();
   const tomorrowIso = getTomorrowIso();
   const [search, setSearch] = useState("");
@@ -22,7 +22,7 @@ export function StayNestHotelsPage() {
   });
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       <section style={{ background: "var(--sn-surface)", padding: "64px 0 56px", borderBottom: "1px solid var(--sn-border)" }}>
         <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 40px" }}>
           <p className="sn-eyebrow">Our Collection</p>
@@ -165,9 +165,6 @@ export function StayNestHotelsPage() {
                     <Link to={detailUrl} className="sn-btn-primary">
                       Choose Room &amp; Book →
                     </Link>
-                    <Link to={`/rooms`} className="sn-btn-outline">
-                      View All Suites ({pool.length})
-                    </Link>
                   </div>
                 </div>
               </div>
@@ -175,6 +172,6 @@ export function StayNestHotelsPage() {
           })}
         </div>
       </section>
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

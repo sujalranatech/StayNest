@@ -1,9 +1,9 @@
 import { usePaymentGateway } from "../components/RazorpaySandboxModal";
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestThankYouPage() {
+export function NivasaThankYouPage() {
   const { search } = useRouter();
   const { state, markReservationPaid } = useDormstelStore();
   const { openPaymentGateway } = usePaymentGateway();
@@ -13,7 +13,7 @@ export function StayNestThankYouPage() {
   const saved = ref ? state.reservations.find((r) => r.ref === ref) : undefined;
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       <section style={{ padding: "88px 24px" }}>
         <div
           style={{
@@ -120,6 +120,6 @@ export function StayNestThankYouPage() {
           </div>
         </div>
       </section>
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

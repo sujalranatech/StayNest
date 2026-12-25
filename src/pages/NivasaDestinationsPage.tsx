@@ -1,12 +1,12 @@
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
 import { Link } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestDestinationsPage() {
+export function NivasaDestinationsPage() {
   const { state } = useDormstelStore();
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       {/* Split Editorial Intro */}
       <section style={{ background: "var(--sn-surface)", padding: "64px 0", borderBottom: "1px solid var(--sn-border)" }}>
         <div
@@ -38,7 +38,7 @@ export function StayNestDestinationsPage() {
           </div>
 
           <div className="sn-stay-img-wrap" style={{ aspectRatio: "16 / 10" }}>
-            <img src="/assets/staynest/ask-staynest-bg.png" alt="StayNest Destinations" />
+            <img src="/assets/staynest/ask-staynest-bg.png" alt="Nivasa Destinations" />
           </div>
         </div>
       </section>
@@ -84,6 +84,6 @@ export function StayNestDestinationsPage() {
           </div>
         </div>
       </section>
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

@@ -114,6 +114,13 @@
 .sn-btn-primary:hover {
   background: var(--sn-primary-mid);
   color: var(--sn-bg);
+  transform: translateY(-1px);
+}
+
+.sn-btn-primary:focus-visible,
+.sn-btn-outline:focus-visible {
+  outline: 2px solid var(--sn-accent);
+  outline-offset: 2px;
 }
 
 .sn-btn-outline {
@@ -142,18 +149,21 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: 700px;
-  height: min(92vh, 920px);
+  min-height: min(90vh, 860px);
+  display: flex;
+  flex-direction: column;
 }
 
 .sn-hero-inner {
   max-width: 1440px;
+  width: 100%;
+  flex: 1;
   margin: 0 auto;
-  height: 100%;
-  padding: 128px 40px 40px;
+  padding: 120px 40px 44px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 28px;
 }
 
 .sn-search-bar {
@@ -273,6 +283,13 @@
   }
   .sn-search-bar {
     grid-template-columns: 1fr;
+  }
+  .sn-hero {
+    min-height: 620px;
+  }
+  .sn-hero-inner {
+    padding-top: 104px;
+    padding-bottom: 28px;
   }
 }
 

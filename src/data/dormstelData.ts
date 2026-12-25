@@ -61,8 +61,8 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 1,
     image: "/assets/staynest/hero.png",
-    alt: "StayNest Sanctuary",
-    subtitle: "Welcome to StayNest",
+    alt: "Nivasa Sanctuary",
+    subtitle: "Welcome to Nivasa",
     title: "Find your nest. Make it memorable.",
     ctaLabel: "EXPLORE STAYS",
     ctaTo: "/stays",
@@ -70,7 +70,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 2,
     image: "/assets/staynest/ask-staynest-bg.png",
-    alt: "StayNest Lakehouse",
+    alt: "Nivasa Lakehouse",
     subtitle: "Curated Retreats",
     title: "Peaceful getaways. Meaningful experiences.",
     ctaLabel: "VIEW HOTELS",
@@ -79,7 +79,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 3,
     image: "/assets/staynest/suite-forest.jpg",
-    alt: "StayNest Suites",
+    alt: "Nivasa Suites",
     subtitle: "Quiet Luxury",
     title: "Spaces crafted for unhurried rest.",
     ctaLabel: "BOOK NOW",
@@ -97,8 +97,8 @@ export const ROOMS: RoomData[] = [
   {
     slug: "forest-canopy-suite",
     name: "Forest Canopy Suite",
-    hotelName: "StayNest Sanctuary",
-    location: "StayNest Sanctuary, Alibaug, Maharashtra, India",
+    hotelName: "Nivasa Sanctuary",
+    location: "Nivasa Sanctuary, Alibaug, Maharashtra, India",
     beds: "1 King Bed",
     baths: 1,
     bathsLabel: "1 Bath",
@@ -135,8 +135,8 @@ export const ROOMS: RoomData[] = [
   {
     slug: "sandstone-garden-villa",
     name: "Sandstone Garden Villa",
-    hotelName: "StayNest Sanctuary",
-    location: "StayNest Sanctuary, Alibaug, Maharashtra, India",
+    hotelName: "Nivasa Sanctuary",
+    location: "Nivasa Sanctuary, Alibaug, Maharashtra, India",
     beds: "2 Queen Beds",
     baths: 2,
     bathsLabel: "2 Baths",
@@ -173,8 +173,8 @@ export const ROOMS: RoomData[] = [
   {
     slug: "lakeside-horizon-loft",
     name: "Lakeside Horizon Loft",
-    hotelName: "StayNest Lakehouse",
-    location: "StayNest Lakehouse, Udaipur, Rajasthan, India",
+    hotelName: "Nivasa Lakehouse",
+    location: "Nivasa Lakehouse, Udaipur, Rajasthan, India",
     beds: "1 King Bed",
     baths: 1,
     bathsLabel: "1 Bath",
@@ -210,8 +210,8 @@ export const ROOMS: RoomData[] = [
   {
     slug: "timberline-courtyard-room",
     name: "Timberline Courtyard Room",
-    hotelName: "StayNest Lakehouse",
-    location: "StayNest Lakehouse, Udaipur, Rajasthan, India",
+    hotelName: "Nivasa Lakehouse",
+    location: "Nivasa Lakehouse, Udaipur, Rajasthan, India",
     beds: "1 Queen Bed",
     baths: 1,
     bathsLabel: "1 Bath",
@@ -248,11 +248,11 @@ export const ROOMS: RoomData[] = [
 export const HOTELS: HotelData[] = [
   {
     slug: "staynest-sanctuary",
-    name: "StayNest Sanctuary",
+    name: "Nivasa Sanctuary",
     location: "Alibaug, Maharashtra, India",
     shortLocation: "Alibaug, Maharashtra",
     description:
-      "Tucked between coastal palms and misty hills, StayNest Sanctuary is an intimate retreat designed around slow mornings, warm natural materials, and attentive hospitality. Enjoy our infinity pool, farm-to-table dining, and curated nature walks.",
+      "Tucked between coastal palms and misty hills, Nivasa Sanctuary is an intimate retreat designed around slow mornings, warm natural materials, and attentive hospitality. Enjoy our infinity pool, farm-to-table dining, and curated nature walks.",
     cardImage: "/assets/staynest/hero.png",
     gallery: [
       "/assets/staynest/hero.png",
@@ -273,11 +273,11 @@ export const HOTELS: HotelData[] = [
   },
   {
     slug: "staynest-lakehouse",
-    name: "StayNest Lakehouse",
+    name: "Nivasa Lakehouse",
     location: "Udaipur, Rajasthan, India",
     shortLocation: "Udaipur, Rajasthan",
     description:
-      "Set along tranquil lake waters, StayNest Lakehouse pairs timeless courtyard architecture with quiet modern comfort. Watch golden hour from the pier, dine under the stars, and explore nearby heritage palaces.",
+      "Set along tranquil lake waters, Nivasa Lakehouse pairs timeless courtyard architecture with quiet modern comfort. Watch golden hour from the pier, dine under the stars, and explore nearby heritage palaces.",
     cardImage: "/assets/staynest/ask-staynest-bg.png",
     gallery: [
       "/assets/staynest/ask-staynest-bg.png",

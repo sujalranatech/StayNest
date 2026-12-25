@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { BookingModal, type BookingTarget } from "../components/BookingModal";
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestRoomDetailPage({ slug }: { slug: string }) {
+export function NivasaRoomDetailPage({ slug }: { slug: string }) {
   const { state } = useDormstelStore();
   const { navigate } = useRouter();
   const user = state.currentUser;
@@ -16,7 +16,7 @@ export function StayNestRoomDetailPage({ slug }: { slug: string }) {
     selectedImage && room.gallery.includes(selectedImage) ? selectedImage : room.cardImage;
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       <section style={{ padding: "48px 0 88px" }}>
         <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 40px" }}>
           <div className="mb-4">
@@ -152,6 +152,6 @@ export function StayNestRoomDetailPage({ slug }: { slug: string }) {
       </section>
 
       <BookingModal target={bookingTarget} onClose={() => setBookingTarget(null)} />
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

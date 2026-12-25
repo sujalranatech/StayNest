@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { BookingModal, type BookingTarget } from "../components/BookingModal";
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestStaysPage({ mode = "stays" }: { mode?: "stays" | "rooms" }) {
+export function NivasaStaysPage({ mode = "stays" }: { mode?: "stays" | "rooms" }) {
   const { state } = useDormstelStore();
   const { navigate, pathname } = useRouter();
   const user = state.currentUser;
@@ -23,7 +23,7 @@ export function StayNestStaysPage({ mode = "stays" }: { mode?: "stays" | "rooms"
   });
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       {/* Warm Sand Editorial Header */}
       <section style={{ background: "var(--sn-surface)", padding: "64px 0 56px", borderBottom: "1px solid var(--sn-border)" }}>
         <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 40px" }}>
@@ -215,6 +215,6 @@ export function StayNestStaysPage({ mode = "stays" }: { mode?: "stays" | "rooms"
       </section>
 
       <BookingModal target={bookingTarget} onClose={() => setBookingTarget(null)} />
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

@@ -48,7 +48,7 @@ export function AdminRoomsPage() {
       <div className="lobby-card">
         <h2 className="lobby-card__title">Room categories &amp; live website pricing</h2>
         <div className="lobby-card__sub">
-          Changes here immediately update the prices shown on the StayNest booking site
+          Changes here immediately update the prices shown on the Nivasa booking site
         </div>
         <div className="lobby-grid lobby-grid--kpis" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
           {state.rooms.map((room) => (

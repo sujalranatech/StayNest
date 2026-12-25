@@ -13,7 +13,7 @@ function slugify(val: string) {
     .replace(/^-|-$/g, "");
 }
 
-export function SiteHotelsPage() {
+export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
   const { state, updateHotels } = useDormstelStore();
   const [draftHotelsState, setDraftHotels] = useState<HotelData[] | null>(null);
   const [isDirty, setIsDirty] = useState(false);
@@ -93,15 +93,155 @@ export function SiteHotelsPage() {
     setSavedNotice(false);
   };
 
+  const editingHotel = editSlug ? draftHotels.find((h) => h.slug === editSlug) : undefined;
+
+  if (editSlug) {
+    return (
+      <AdminLayout title={editingHotel ? `Edit ${editingHotel.name}` : "Edit Hotel"} current="site-hotels">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <Link to="/admin/site-hotels" className="lobby-btn mb-2" style={{ display: "inline-flex" }}>
+              ← Back to Hotels
+            </Link>
+            <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-text-1)", margin: 0 }}>
+              {editingHotel ? `Edit ${editingHotel.name}` : "Hotel not found"}
+            </h1>
+          </div>
+          {editingHotel && (
+            <div className="d-flex gap-2">
+              <Link to={`/hotels/${editingHotel.slug}`} className="lobby-btn">
+                Preview ↗
+              </Link>
+              {draftHotels.length > 1 && (
+                <button
+                  type="button"
+                  className="lobby-btn"
+                  style={{ color: "var(--c-danger)" }}
+                  onClick={() => {
+                    const next = draftHotels.filter((h) => h.slug !== editingHotel.slug);
+                    setDraftHotels(next);
+                    updateHotels(next);
+                    setIsDirty(false);
+                  }}
+                >
+                  Delete
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {editingHotel ? (
+          <div className="lobby-card">
+            <div className="row g-3">
+              <div className="col-12 col-md-4">
+                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  Hotel Name
+                </label>
+                <input
+                  type="text"
+                  className="lobby-input"
+                  value={editingHotel.name}
+                  onChange={(e) => updateDraft(editingHotel.slug, { name: e.target.value })}
+                />
+              </div>
+              <div className="col-12 col-md-4">
+                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  Full Location
+                </label>
+                <input
+                  type="text"
+                  className="lobby-input"
+                  value={editingHotel.location}
+                  onChange={(e) => {
+                    const loc = e.target.value;
+                    updateDraft(editingHotel.slug, {
+                      location: loc,
+                      shortLocation: loc.length > 32 ? `${loc.slice(0, 29)}...` : loc,
+                    });
+                  }}
+                />
+              </div>
+              <div className="col-12 col-md-4">
+                <ImageUploadField
+                  label="Hotel Cover Image"
+                  value={editingHotel.cardImage}
+                  onChange={(img) => updateDraft(editingHotel.slug, { cardImage: img })}
+                  previewHeight={76}
+                />
+              </div>
+              <div className="col-12">
+                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  Amenities (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  className="lobby-input"
+                  value={editingHotel.amenities.join(", ")}
+                  onChange={(e) =>
+                    updateDraft(editingHotel.slug, {
+                      amenities: e.target.value
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    })
+                  }
+                />
+              </div>
+              <div className="col-12">
+                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  Description
+                </label>
+                <textarea
+                  className="lobby-input"
+                  rows={4}
+                  value={editingHotel.description}
+                  onChange={(e) => updateDraft(editingHotel.slug, { description: e.target.value })}
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="lobby-card">This hotel could not be found.</div>
+        )}
+
+        <div
+          className="lobby-card d-flex flex-wrap justify-content-between align-items-center gap-3"
+          style={{ position: "sticky", bottom: "16px", zIndex: 20, boxShadow: "0 8px 28px rgba(0,0,0,0.12)" }}
+        >
+          <div style={{ fontSize: "0.86rem" }}>
+            {savedNotice ? (
+              <span className="lobby-pill lobby-pill--success">Saved &amp; published to website</span>
+            ) : isDirty ? (
+              <span className="lobby-pill lobby-pill--warning">Unsaved changes</span>
+            ) : (
+              <span style={{ color: "var(--c-text-3)" }}>All changes are published</span>
+            )}
+          </div>
+          <div className="d-flex gap-2">
+            {isDirty && (
+              <button type="button" className="lobby-btn" onClick={handleDiscard}>
+                Discard
+              </button>
+            )}
+            <button type="button" className="lobby-btn lobby-btn--primary" onClick={handleSave}>
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout title="Website Hotels" current="site-hotels">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-text-1)", margin: 0 }}>
-            Hotels &amp; Stays Pages (/hotels, /stays)
+            Hotels
           </h1>
           <p style={{ fontSize: "0.86rem", color: "var(--c-text-3)", margin: "4px 0 0" }}>
-            Manage properties shown on the <strong>Stays</strong> and <strong>Hotels</strong> pages. Click <strong>Save Changes</strong> at the bottom to publish.
+            Select a hotel below to view its details and edit, or add a new property. Click <strong>Save Changes</strong> to publish.
           </p>
         </div>
         <div className="d-flex gap-2">
@@ -131,7 +271,7 @@ export function SiteHotelsPage() {
                 type="text"
                 className="lobby-input"
                 required
-                placeholder="e.g. StayNest Hillside"
+                placeholder="e.g. Nivasa Hillside"
                 value={newHotel.name}
                 onChange={(e) => setNewHotel({ ...newHotel, name: e.target.value })}
               />
@@ -192,21 +332,38 @@ export function SiteHotelsPage() {
         </form>
       )}
 
-      <div className="d-flex flex-column gap-4">
+      <div className="d-flex flex-column gap-3">
         {draftHotels.map((hotel) => (
           <div key={hotel.slug} className="lobby-card">
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-              <div>
-                <h2 className="lobby-card__title" style={{ margin: 0 }}>
-                  {hotel.name}
-                </h2>
-                <div style={{ fontSize: "0.76rem", color: "var(--c-text-3)" }}>
-                  URL: /hotels/{hotel.slug}
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div className="d-flex align-items-center gap-3" style={{ minWidth: 0 }}>
+                <img
+                  src={hotel.cardImage}
+                  alt={hotel.name}
+                  style={{
+                    width: 68,
+                    height: 52,
+                    objectFit: "cover",
+                    borderRadius: "10px",
+                    border: "1px solid var(--c-border)",
+                    flexShrink: 0,
+                  }}
+                />
+                <div style={{ minWidth: 0 }}>
+                  <h2 className="lobby-card__title" style={{ margin: 0 }}>
+                    {hotel.name}
+                  </h2>
+                  <div style={{ fontSize: "0.8rem", color: "var(--c-text-3)" }}>
+                    {hotel.location} &bull; {hotel.amenities.length} amenities
+                  </div>
                 </div>
               </div>
               <div className="d-flex gap-2 align-items-center">
                 <Link to={`/hotels/${hotel.slug}`} className="lobby-btn">
                   Preview ↗
+                </Link>
+                <Link to={`/admin/site-hotels/${hotel.slug}`} className="lobby-btn lobby-btn--primary">
+                  Edit
                 </Link>
                 {draftHotels.length > 1 && (
                   <button
@@ -222,74 +379,6 @@ export function SiteHotelsPage() {
                     Delete
                   </button>
                 )}
-              </div>
-            </div>
-
-            <div className="row g-3">
-              <div className="col-12 col-md-4">
-                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
-                  Hotel Name
-                </label>
-                <input
-                  type="text"
-                  className="lobby-input"
-                  value={hotel.name}
-                  onChange={(e) => updateDraft(hotel.slug, { name: e.target.value })}
-                />
-              </div>
-              <div className="col-12 col-md-4">
-                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
-                  Full Location
-                </label>
-                <input
-                  type="text"
-                  className="lobby-input"
-                  value={hotel.location}
-                  onChange={(e) => {
-                    const loc = e.target.value;
-                    updateDraft(hotel.slug, {
-                      location: loc,
-                      shortLocation: loc.length > 32 ? `${loc.slice(0, 29)}...` : loc,
-                    });
-                  }}
-                />
-              </div>
-              <div className="col-12 col-md-4">
-                <ImageUploadField
-                  label="Hotel Cover Image"
-                  value={hotel.cardImage}
-                  onChange={(img) => updateDraft(hotel.slug, { cardImage: img })}
-                  previewHeight={76}
-                />
-              </div>
-              <div className="col-12">
-                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
-                  Amenities (comma-separated)
-                </label>
-                <input
-                  type="text"
-                  className="lobby-input"
-                  value={hotel.amenities.join(", ")}
-                  onChange={(e) =>
-                    updateDraft(hotel.slug, {
-                      amenities: e.target.value
-                        .split(",")
-                        .map((s) => s.trim())
-                        .filter(Boolean),
-                    })
-                  }
-                />
-              </div>
-              <div className="col-12">
-                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
-                  Description
-                </label>
-                <textarea
-                  className="lobby-input"
-                  rows={3}
-                  value={hotel.description}
-                  onChange={(e) => updateDraft(hotel.slug, { description: e.target.value })}
-                />
               </div>
             </div>
           </div>

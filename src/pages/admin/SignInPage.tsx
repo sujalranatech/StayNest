@@ -34,12 +34,12 @@ export function SignInPage() {
         <div className="d-flex align-items-center gap-2 mb-4">
           <img
             src="/assets/staynest/logo-mark.png"
-            alt="StayNest"
+            alt="Nivasa"
             style={{ width: 36, height: 36, borderRadius: 8 }}
           />
           <div>
-            <div className="lobby__brand-name">StayNest</div>
-            <div className="lobby__brand-sub">StayNest · Hotel OS Admin</div>
+            <div className="lobby__brand-name">Nivasa</div>
+            <div className="lobby__brand-sub">Nivasa · Hotel OS Admin</div>
           </div>
         </div>
 
@@ -72,7 +72,7 @@ export function SignInPage() {
             <input
               type="email"
               className="lobby-input"
-              placeholder="admin@staynest.com"
+              placeholder="admin@nivasa.com"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -97,13 +97,13 @@ export function SignInPage() {
             className="lobby-btn lobby-btn--primary"
             style={{ width: "100%", justifyContent: "center", padding: "10px 14px" }}
           >
-            {submitting ? "Signing in..." : "Sign in to StayNest OS"}
+            {submitting ? "Signing in..." : "Sign in to Nivasa OS"}
           </button>
         </form>
 
         <div className="mt-4 pt-3" style={{ borderTop: "1px solid var(--c-border)", fontSize: "0.82rem" }}>
           <Link to="/" style={{ color: "var(--app-accent)", textDecoration: "none", fontWeight: 600 }}>
-            ← Back to StayNest Website
+            ← Back to Nivasa Website
           </Link>
         </div>
       </div>

@@ -1,18 +1,49 @@
 import { useState } from "react";
 import { usePaymentGateway } from "../components/RazorpaySandboxModal";
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
 import { Link } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestBookingsPage() {
-  const { state, updateReservationStatus, markReservationPaid } = useDormstelStore();
+export function NivasaBookingsPage() {
+  const { state, updateReservationStatus, markReservationPaid, addReview } = useDormstelStore();
   const { openPaymentGateway } = usePaymentGateway();
   const user = state.currentUser;
   const [filter, setFilter] = useState<string>("All");
+  const [reviewRef, setReviewRef] = useState<string | null>(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewSaved, setReviewSaved] = useState<string | null>(null);
+
+  const printInvoice = (b: (typeof state.reservations)[number]) => {
+    const gst = Math.round(b.total * 0.12);
+    const grand = b.total + gst;
+    const win = window.open("", "_blank", "width=720,height=820");
+    if (!win) return;
+    win.document.write(`
+      <html><head><title>Invoice ${b.ref} - Nivasa</title>
+      <style>body{font-family:system-ui,sans-serif;padding:32px;color:#1f241f}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}.right{text-align:right}</style>
+      </head><body>
+      <h1>Nivasa — Tax Invoice / Booking Receipt</h1>
+      <p>Booking Ref: <strong>${b.ref}</strong> · Status: ${b.status} · Payment: ${b.paymentStatus || "Unpaid"}</p>
+      <p>Guest: <strong>${b.guest.name}</strong> (${b.guest.email || ""})</p>
+      <table>
+        <tr><th>Description</th><th class="right">Amount</th></tr>
+        <tr><td>${b.room} (Unit #${b.roomUnit}) · ${b.checkIn} to ${b.checkOut} (${b.nights} nights)</td><td class="right">₹${b.total.toLocaleString("en-IN")}</td></tr>
+        ${b.discountCode ? `<tr><td>Promo Applied (${b.discountCode})</td><td class="right">Included (-₹${(b.discountAmount || 0).toLocaleString("en-IN")})</td></tr>` : ""}
+        <tr><td>GST &amp; Taxes (12%)</td><td class="right">₹${gst.toLocaleString("en-IN")}</td></tr>
+        <tr><th>Total</th><th class="right">₹${grand.toLocaleString("en-IN")}</th></tr>
+      </table>
+      ${b.paymentId ? `<p style="margin-top:16px">Transaction ID: ${b.paymentId} (${b.paymentMethod || "Razorpay"})</p>` : ""}
+      <p style="margin-top:24px;font-size:12px;color:#6b7280">Cancellation Policy: ${b.cancellationPolicy || "Free cancellation up to 48 hours before check-in."}</p>
+      <script>window.print();</script>
+      </body></html>
+    `);
+    win.document.close();
+  };
 
   if (!user) {
     return (
-      <StayNestLayout>
+      <NivasaLayout>
         <section style={{ padding: "88px 24px" }}>
           <div
             style={{
@@ -38,7 +69,7 @@ export function StayNestBookingsPage() {
             </Link>
           </div>
         </section>
-      </StayNestLayout>
+      </NivasaLayout>
     );
   }
 
@@ -58,7 +89,7 @@ export function StayNestBookingsPage() {
     .reduce((sum, r) => sum + r.total + Math.round(r.total * 0.12), 0);
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       <section style={{ background: "var(--sn-surface)", padding: "56px 0 48px", borderBottom: "1px solid var(--sn-border)" }}>
         <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 24px" }}>
           <p className="sn-eyebrow">Guest Account</p>
@@ -221,12 +252,21 @@ export function StayNestBookingsPage() {
                               background:
                                 b.paymentStatus === "Paid"
                                   ? "rgba(4, 120, 87, 0.14)"
+                                  : b.paymentStatus === "Refunded"
+                                  ? "rgba(37, 99, 235, 0.14)"
                                   : "rgba(161, 98, 7, 0.14)",
-                              color: b.paymentStatus === "Paid" ? "#047857" : "#a16207",
+                              color:
+                                b.paymentStatus === "Paid"
+                                  ? "#047857"
+                                  : b.paymentStatus === "Refunded"
+                                  ? "#1d4ed8"
+                                  : "#a16207",
                             }}
                           >
                             {b.paymentStatus === "Paid"
                               ? `Paid · ${b.paymentMethod || "Online"}`
+                              : b.paymentStatus === "Refunded"
+                              ? "Refunded"
                               : "Unpaid"}
                           </span>
                         </div>
@@ -281,6 +321,29 @@ export function StayNestBookingsPage() {
                               View Suite
                             </Link>
                           )}
+                          {b.paymentStatus === "Paid" && (
+                            <button
+                              type="button"
+                              className="sn-btn-outline"
+                              style={{ padding: "7px 14px", fontSize: "0.82rem" }}
+                              onClick={() => printInvoice(b)}
+                            >
+                              Print Receipt
+                            </button>
+                          )}
+                          {(b.status === "Confirmed" || b.status === "Checked out") && (
+                            <button
+                              type="button"
+                              className="sn-btn-outline"
+                              style={{ padding: "7px 14px", fontSize: "0.82rem" }}
+                              onClick={() => {
+                                setReviewRef(reviewRef === b.ref ? null : b.ref);
+                                setReviewComment("");
+                              }}
+                            >
+                              Leave Review
+                            </button>
+                          )}
                           {(b.status === "Pending" || b.status === "Confirmed") && (
                             <button
                               type="button"
@@ -297,6 +360,68 @@ export function StayNestBookingsPage() {
                             </button>
                           )}
                         </div>
+                        {reviewRef === b.ref && (
+                          <div
+                            className="mt-2 p-3"
+                            style={{
+                              width: "100%",
+                              background: "var(--sn-surface)",
+                              borderRadius: "14px",
+                              border: "1px solid var(--sn-border)",
+                            }}
+                          >
+                            <div className="d-flex gap-2 align-items-center mb-2">
+                              <span style={{ fontSize: "0.82rem", fontWeight: 600 }}>Rating:</span>
+                              <select
+                                value={reviewRating}
+                                onChange={(e) => setReviewRating(Number(e.target.value))}
+                                style={{ borderRadius: 8, padding: "3px 8px", fontSize: "0.82rem" }}
+                              >
+                                {[5, 4, 3, 2, 1].map((n) => (
+                                  <option key={n} value={n}>
+                                    {n} ★
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <textarea
+                              rows={2}
+                              placeholder="Share your experience..."
+                              value={reviewComment}
+                              onChange={(e) => setReviewComment(e.target.value)}
+                              style={{ width: "100%", borderRadius: 8, padding: "8px", fontSize: "0.84rem" }}
+                            />
+                            <div className="d-flex justify-content-end gap-2 mt-2">
+                              <button
+                                type="button"
+                                className="sn-btn-primary"
+                                style={{ padding: "6px 14px", fontSize: "0.8rem" }}
+                                onClick={async () => {
+                                  if (!reviewComment.trim()) return;
+                                  const hotelMatch = state.hotels.find(
+                                    (h) => h.name.toLowerCase() === (matchedRoom?.hotelName || "").toLowerCase()
+                                  ) || state.hotels[0];
+                                  await addReview({
+                                    hotelSlug: hotelMatch.slug,
+                                    guestName: `${user.firstName} ${user.lastName}`.trim(),
+                                    guestEmail: user.email,
+                                    rating: reviewRating,
+                                    comment: reviewComment.trim(),
+                                  });
+                                  setReviewRef(null);
+                                  setReviewSaved(b.ref);
+                                }}
+                              >
+                                Submit Review
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                        {reviewSaved === b.ref && (
+                          <div style={{ fontSize: "0.78rem", color: "#047857", fontWeight: 600 }}>
+                            Thank you! Your review has been published.
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -306,6 +431,6 @@ export function StayNestBookingsPage() {
           )}
         </div>
       </section>
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

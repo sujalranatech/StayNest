@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePaymentGateway } from "../components/RazorpaySandboxModal";
-import { StayNestLayout } from "../components/StayNestLayout";
+import { NivasaLayout } from "../components/NivasaLayout";
+import { stayNestApi } from "../lib/api";
 import { addDaysToIso, getTomorrowIso, validateBookingDates } from "../lib/dateUtils";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
-export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
+export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
   const { state, addBooking, markReservationPaid, deleteReservation } = useDormstelStore();
   const { openPaymentGateway } = usePaymentGateway();
   const { search, navigate } = useRouter();
@@ -39,6 +40,26 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
   );
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [promoMessage, setPromoMessage] = useState("");
+  const [bookedByRoom, setBookedByRoom] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (!checkIn || !checkOut || checkOut <= checkIn) return;
+    let cancelled = false;
+    stayNestApi
+      .checkAvailability(checkIn, checkOut)
+      .then((res) => {
+        if (!cancelled && res.ok && res.bookedByRoom) {
+          setBookedByRoom(res.bookedByRoom);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [checkIn, checkOut]);
 
   const activeRoom =
     hotelRooms.find((r) => r.slug === selectedSlug) || hotelRooms[0];
@@ -56,8 +77,24 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
 
   const nightlyPrice = activeRoom ? Math.round(activeRoom.price) : 0;
   const subtotal = nightlyPrice * nights * roomsCount;
-  const taxes = Math.round(subtotal * 0.12);
-  const grandTotal = subtotal + taxes;
+  const activeCouponObj = (state.coupons || []).find(
+    (c) => c.active && c.code.toUpperCase() === (appliedCoupon || "").toUpperCase() && nights >= c.minNights
+  );
+  const discountAmount = activeCouponObj ? Math.round((subtotal * activeCouponObj.discountPct) / 100) : 0;
+  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+  const taxes = Math.round(discountedSubtotal * 0.12);
+  const grandTotal = discountedSubtotal + taxes;
+
+  const activeTotalUnits = activeRoom
+    ? state.roomUnits.filter((u) => u.slug === activeRoom.slug && u.status !== "ooo").length || 2
+    : 2;
+  const activeBookedCount = activeRoom ? bookedByRoom[activeRoom.name] || 0 : 0;
+  const availableUnitsCount = Math.max(0, activeTotalUnits - activeBookedCount);
+
+  const hotelReviews = useMemo(
+    () => (state.reviews || []).filter((r) => r.approved && r.hotelSlug === hotel.slug),
+    [state.reviews, hotel.slug]
+  );
 
   const handleReserveNow = () => {
     if (!activeRoom) return;
@@ -86,7 +123,9 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
       startDate: checkIn,
       endDate: checkOut,
       roomsCount,
-      remark: `${roomsCount} room(s) booked via ${hotel.name}`,
+      discountCode: activeCouponObj?.code || "",
+      discountAmount,
+      remark: `${roomsCount} room(s) booked via ${hotel.name}${activeCouponObj ? ` · Promo ${activeCouponObj.code}` : ""}`,
     });
     const roomQuery = encodeURIComponent(activeRoom.name);
     const refQuery = encodeURIComponent(created.ref);
@@ -108,7 +147,7 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
   };
 
   return (
-    <StayNestLayout>
+    <NivasaLayout>
       <section style={{ padding: "48px 0 88px" }}>
         <div style={{ maxWidth: "1300px", margin: "0 auto", padding: "0 24px" }}>
           {/* Header */}
@@ -316,6 +355,42 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
                   ></iframe>
                 </div>
               </div>
+
+              {/* Verified Guest Reviews */}
+              <div>
+                <h2 className="sn-display" style={{ fontSize: "1.9rem" }}>
+                  Guest Reviews ({hotelReviews.length})
+                </h2>
+                {hotelReviews.length === 0 ? (
+                  <p style={{ color: "var(--sn-muted)", fontSize: "0.92rem" }}>
+                    No reviews yet for this property. Verified guests can leave a review from My Bookings after staying.
+                  </p>
+                ) : (
+                  <div className="d-flex flex-column gap-3 mt-2">
+                    {hotelReviews.map((rev) => (
+                      <div
+                        key={rev.id}
+                        style={{
+                          background: "#ffffff",
+                          border: "1px solid var(--sn-border)",
+                          borderRadius: "16px",
+                          padding: "16px 18px",
+                        }}
+                      >
+                        <div className="d-flex justify-content-between align-items-center mb-1">
+                          <strong style={{ color: "var(--sn-ink)" }}>{rev.guestName}</strong>
+                          <span style={{ fontSize: "0.82rem", color: "#b45309", fontWeight: 700 }}>
+                            {"★".repeat(rev.rating)} · {rev.createdAt}
+                          </span>
+                        </div>
+                        <p style={{ margin: 0, color: "var(--sn-muted)", fontSize: "0.9rem", lineHeight: 1.55 }}>
+                          {rev.comment}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Sticky BookingCard (matches StayNest-Frontend BookingCard.jsx) */}
@@ -422,6 +497,84 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
 
               {activeRoom && (
                 <div
+                  className="mt-2 px-3 py-2"
+                  style={{
+                    borderRadius: "12px",
+                    background: availableUnitsCount > 0 ? "rgba(26, 46, 32, 0.08)" : "rgba(185, 28, 28, 0.08)",
+                    color: availableUnitsCount > 0 ? "var(--sn-primary)" : "#b91c1c",
+                    fontSize: "0.8rem",
+                    fontWeight: 600,
+                  }}
+                >
+                  {availableUnitsCount > 0
+                    ? `${availableUnitsCount} suite${availableUnitsCount === 1 ? "" : "s"} available for selected dates`
+                    : "Fully booked for selected dates — try different dates"}
+                </div>
+              )}
+
+              {/* Promo Code */}
+              <div className="mt-2">
+                <div className="d-flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Promo code (e.g. NIVASA10)"
+                    value={promoInput}
+                    onChange={(e) => {
+                      setPromoInput(e.target.value.toUpperCase());
+                      setPromoMessage("");
+                    }}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      border: "1px solid var(--sn-border)",
+                      borderRadius: "12px",
+                      padding: "7px 10px",
+                      fontSize: "0.82rem",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="sn-btn-outline"
+                    style={{ padding: "7px 12px", fontSize: "0.8rem" }}
+                    onClick={() => {
+                      const code = promoInput.trim().toUpperCase();
+                      if (!code) return;
+                      const found = (state.coupons || []).find(
+                        (c) => c.active && c.code.toUpperCase() === code
+                      );
+                      if (!found) {
+                        setAppliedCoupon(null);
+                        setPromoMessage("Invalid or expired promo code.");
+                        return;
+                      }
+                      if (nights < found.minNights) {
+                        setAppliedCoupon(null);
+                        setPromoMessage(`Requires at least ${found.minNights} nights.`);
+                        return;
+                      }
+                      setAppliedCoupon(found.code);
+                      setPromoMessage(`Applied ${found.code} (${found.discountPct}% off)!`);
+                    }}
+                  >
+                    Apply
+                  </button>
+                </div>
+                {promoMessage && (
+                  <div
+                    style={{
+                      fontSize: "0.76rem",
+                      marginTop: 4,
+                      color: appliedCoupon ? "#047857" : "#b91c1c",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {promoMessage}
+                  </div>
+                )}
+              </div>
+
+              {activeRoom && (
+                <div
                   className="d-flex flex-column gap-2 mt-3 pt-3"
                   style={{ borderTop: "1px solid var(--sn-border)", fontSize: "0.86rem" }}
                 >
@@ -432,6 +585,12 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
                     </span>
                     <span style={{ color: "var(--sn-ink)" }}>₹{subtotal.toLocaleString("en-IN")}</span>
                   </div>
+                  {discountAmount > 0 && activeCouponObj && (
+                    <div className="d-flex justify-content-between" style={{ color: "#047857", fontWeight: 600 }}>
+                      <span>Promo ({activeCouponObj.code} · {activeCouponObj.discountPct}% off)</span>
+                      <span>−₹{discountAmount.toLocaleString("en-IN")}</span>
+                    </div>
+                  )}
                   <div className="d-flex justify-content-between" style={{ color: "var(--sn-muted)" }}>
                     <span>Taxes &amp; fees (12%)</span>
                     <span style={{ color: "var(--sn-ink)" }}>₹{taxes.toLocaleString("en-IN")}</span>
@@ -447,6 +606,9 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
                   >
                     <span>Total</span>
                     <span>₹{grandTotal.toLocaleString("en-IN")}</span>
+                  </div>
+                  <div style={{ fontSize: "0.75rem", color: "var(--sn-muted)", marginTop: 2 }}>
+                    Free cancellation up to 48 hours before check-in.
                   </div>
                 </div>
               )}
@@ -474,6 +636,6 @@ export function StayNestHotelDetailPage({ slug }: { slug?: string }) {
           </div>
         </div>
       </section>
-    </StayNestLayout>
+    </NivasaLayout>
   );
 }

@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { stayNestApi } from "../lib/api";
+import { clearAdminToken, setAdminToken, stayNestApi } from "../lib/api";
 import {
   ATTRACTIONS as INITIAL_ATTRACTIONS,
   FACILITIES as INITIAL_FACILITIES,
@@ -30,10 +30,33 @@ export interface AdminReservation {
   nights: number;
   status: ReservationStatus;
   paymentStatus?: PaymentStatus;
+  refundStatus?: "None" | "Pending" | "Refunded";
+  discountCode?: string;
+  discountAmount?: number;
+  cancellationPolicy?: string;
   paymentMethod?: string;
   paymentId?: string;
   total: number;
   remark?: string;
+}
+
+export interface CouponCode {
+  code: string;
+  discountPct: number;
+  minNights: number;
+  active: boolean;
+  label: string;
+}
+
+export interface GuestReview {
+  id: string;
+  hotelSlug: string;
+  guestName: string;
+  guestEmail?: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  approved: boolean;
 }
 
 export interface AdminRoomUnit {
@@ -128,6 +151,8 @@ export interface NewBookingInput {
   startDate: string;
   endDate: string;
   roomsCount?: number;
+  discountCode?: string;
+  discountAmount?: number;
   remark?: string;
 }
 
@@ -155,6 +180,8 @@ export interface DormstelAppState {
   facilities: FacilityData[];
   attractions: AttractionData[];
   luxuries: LuxuryItem[];
+  coupons?: CouponCode[];
+  reviews?: GuestReview[];
   siteContent: SiteContent;
   roomUnits: AdminRoomUnit[];
   reservations: AdminReservation[];
@@ -329,11 +356,11 @@ function createInitialState(): DormstelAppState {
   ];
 
   const settings: PropertySettings = {
-    profileName: "Sujal Patel",
-    profileEmail: "concierge@staynest.com",
+    profileName: "Nivasa Patel",
+    profileEmail: "concierge@nivasa.com",
     profileRole: "General Manager",
     language: "en",
-    propertyName: "StayNest",
+    propertyName: "Nivasa",
     currency: "INR",
     checkInTime: "14",
     checkOutTime: "11",
@@ -348,16 +375,42 @@ function createInitialState(): DormstelAppState {
 
   const siteContent: SiteContent = {
     phone: "+91 9712925916 | +91 9712925588",
-    email: "concierge@staynest.com",
+    email: "concierge@nivasa.com",
     footerAddress:
-      "STAYNEST — CURATED STAYS & SANCTUARIES · COORG · UDAIPUR · RISHIKESH",
+      "NIVASA — CURATED STAYS & SANCTUARIES · COORG · UDAIPUR · RISHIKESH",
     aboutSubtitle: "ABOUT US",
-    aboutTitle: "StayNest Curated Stays",
+    aboutTitle: "Nivasa Curated Stays",
     aboutDescription:
-      "StayNest is a collection of quiet-luxury sanctuaries crafted for travelers who value calm architecture, warm natural materials, and thoughtful hospitality. From forest-canopy suites to serene lakeside lofts, every StayNest property pairs restful design with attentive 24-hour concierge service.",
+      "Nivasa is a collection of quiet-luxury sanctuaries crafted for travelers who value calm architecture, warm natural materials, and thoughtful hospitality. From forest-canopy suites to serene lakeside lofts, every Nivasa property pairs restful design with attentive 24-hour concierge service.",
     aboutSince: "SINCE 2025",
     aboutExperience: "1+ YEAR",
   };
+
+  const coupons: CouponCode[] = [
+    { code: "NIVASA10", discountPct: 10, minNights: 1, active: true, label: "10% off direct website bookings" },
+    { code: "LONGSTAY15", discountPct: 15, minNights: 3, active: true, label: "15% off stays of 3+ nights" },
+  ];
+
+  const reviews: GuestReview[] = [
+    {
+      id: "rev-1",
+      hotelSlug: "staynest-sanctuary",
+      guestName: "Priya Nair",
+      rating: 5,
+      comment: "Peaceful forest views, spotless suite, and super attentive concierge.",
+      createdAt: "2026-12-12",
+      approved: true,
+    },
+    {
+      id: "rev-2",
+      hotelSlug: "staynest-lakehouse",
+      guestName: "Aarav Patel",
+      rating: 5,
+      comment: "Waking up by the lake was unforgettable. Smooth check-in and great breakfast.",
+      createdAt: "2026-12-18",
+      approved: true,
+    },
+  ];
 
   return {
     currentUser: null,
@@ -369,6 +422,8 @@ function createInitialState(): DormstelAppState {
     facilities: INITIAL_FACILITIES,
     attractions: INITIAL_ATTRACTIONS,
     luxuries: INITIAL_LUXURIES,
+    coupons,
+    reviews,
     siteContent,
     roomUnits,
     reservations,
@@ -438,6 +493,9 @@ interface DormstelStoreContextValue {
   updateFacilities: (facilities: FacilityData[]) => void;
   updateAttractions: (attractions: AttractionData[]) => void;
   updateLuxuries: (luxuries: LuxuryItem[]) => void;
+  updateCoupons: (coupons: CouponCode[]) => void;
+  updateReviews: (reviews: GuestReview[]) => void;
+  addReview: (review: Omit<GuestReview, "id" | "createdAt" | "approved">) => Promise<void>;
   updateSiteContent: (partial: Partial<SiteContent>) => void;
   updateSettings: (partial: Partial<PropertySettings>) => void;
   markAllNotificationsRead: () => void;
@@ -478,6 +536,8 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
             facilities: initial.facilities,
             attractions: initial.attractions,
             luxuries: initial.luxuries,
+            coupons: initial.coupons || [],
+            reviews: initial.reviews || [],
             siteContent: initial.siteContent,
             roomUnits: initial.roomUnits,
             guests: initial.guests,
@@ -513,6 +573,8 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
                 : prev.attractions,
             luxuries:
               Array.isArray(remote.luxuries) && remote.luxuries.length ? remote.luxuries : prev.luxuries,
+            coupons: Array.isArray(remote.coupons) ? remote.coupons : prev.coupons,
+            reviews: Array.isArray(remote.reviews) ? remote.reviews : prev.reviews,
             siteContent: remote.siteContent ? { ...prev.siteContent, ...remote.siteContent } : prev.siteContent,
             roomUnits:
               Array.isArray(remote.roomUnits) && remote.roomUnits.length ? remote.roomUnits : prev.roomUnits,
@@ -550,6 +612,8 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
           facilities: state.facilities,
           attractions: state.attractions,
           luxuries: state.luxuries,
+          coupons: state.coupons || [],
+          reviews: state.reviews || [],
           siteContent: state.siteContent,
           roomUnits: state.roomUnits,
           guests: state.guests,
@@ -570,6 +634,8 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
     state.facilities,
     state.attractions,
     state.luxuries,
+    state.coupons,
+    state.reviews,
     state.siteContent,
     state.roomUnits,
     state.guests,
@@ -767,6 +833,7 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
       try {
         const res = await stayNestApi.adminLogin(email, password);
         if (res.ok && res.admin) {
+          if (res.token) setAdminToken(res.token);
           setAdminUser(res.admin);
           try {
             localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(res.admin));
@@ -784,6 +851,7 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
   );
 
   const logoutAdmin = useCallback(() => {
+    clearAdminToken();
     setAdminUser(null);
     try {
       localStorage.removeItem(ADMIN_SESSION_KEY);
@@ -829,7 +897,11 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
         nights,
         status: "Pending",
         paymentStatus: "Unpaid",
-        total,
+        refundStatus: "None",
+        discountCode: input.discountCode || "",
+        discountAmount: input.discountAmount || 0,
+        cancellationPolicy: "Free cancellation up to 48 hours before check-in.",
+        total: Math.max(0, total - (input.discountAmount || 0)),
         remark: input.remark,
       };
 
@@ -937,11 +1009,9 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
       });
 
       stayNestApi
-        .updateReservation(ref, {
-          status: "Confirmed",
-          paymentStatus: "Paid",
-          paymentMethod: method,
-          paymentId,
+        .payReservation(ref, method, paymentId)
+        .then(() => {
+          stayNestApi.sendBookingEmail(ref).catch(() => {});
         })
         .catch(() => {});
     },
@@ -995,7 +1065,11 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
         activity: [nextActivity, ...prev.activity].slice(0, 12),
       };
     });
-    stayNestApi.updateReservation(ref, { status }).catch(() => {});
+    if (status === "Cancelled") {
+      stayNestApi.cancelReservation(ref).catch(() => {});
+    } else {
+      stayNestApi.updateReservation(ref, { status }).catch(() => {});
+    }
   }, []);
 
   const cycleRoomUnitStatus = useCallback((roomNumber: string) => {
@@ -1151,6 +1225,31 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
     }));
   }, []);
 
+  const updateCoupons = useCallback((coupons: CouponCode[]) => {
+    setState((prev) => ({ ...prev, coupons }));
+  }, []);
+
+  const updateReviews = useCallback((reviews: GuestReview[]) => {
+    setState((prev) => ({ ...prev, reviews }));
+  }, []);
+
+  const addReview = useCallback(
+    async (review: Omit<GuestReview, "id" | "createdAt" | "approved">) => {
+      const localReview: GuestReview = {
+        ...review,
+        id: `rev-${Date.now()}`,
+        createdAt: new Date().toISOString().slice(0, 10),
+        approved: true,
+      };
+      setState((prev) => ({
+        ...prev,
+        reviews: [localReview, ...(prev.reviews || [])],
+      }));
+      stayNestApi.submitReview(review).catch(() => {});
+    },
+    []
+  );
+
   const updateSettings = useCallback((partial: Partial<PropertySettings>) => {
     setState((prev) => ({
       ...prev,
@@ -1199,6 +1298,9 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
         updateFacilities,
         updateAttractions,
         updateLuxuries,
+        updateCoupons,
+        updateReviews,
+        addReview,
         updateSiteContent,
         updateSettings,
         markAllNotificationsRead,
