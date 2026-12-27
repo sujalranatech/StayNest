@@ -193,13 +193,6 @@ export interface DormstelAppState {
 
 const STORAGE_KEY = "staynest_app_state_v2";
 
-function addDaysIso(offsetDays: number): string {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().slice(0, 10);
-}
-
 function diffNights(startIso: string, endIso: string): number {
   const s = new Date(startIso).getTime();
   const e = new Date(endIso).getTime();
@@ -209,154 +202,30 @@ function diffNights(startIso: string, endIso: string): number {
 
 function createInitialState(): DormstelAppState {
   const roomUnits: AdminRoomUnit[] = [
-    { number: "101", floor: "Floor 1 · Canopy", type: "Forest Canopy Suite", slug: "forest-canopy-suite", status: "occupied", guest: "Patel" },
+    { number: "101", floor: "Floor 1 · Canopy", type: "Forest Canopy Suite", slug: "forest-canopy-suite", status: "clean" },
     { number: "102", floor: "Floor 1 · Canopy", type: "Forest Canopy Suite", slug: "forest-canopy-suite", status: "clean" },
-    { number: "103", floor: "Floor 1 · Canopy", type: "Timberline Courtyard Room", slug: "timberline-courtyard-room", status: "dirty", assignee: "Ramesh" },
-    { number: "104", floor: "Floor 1 · Canopy", type: "Timberline Courtyard Room", slug: "timberline-courtyard-room", status: "inspecting", assignee: "Kiran" },
-    { number: "201", floor: "Floor 2 · Lakehouse", type: "Lakeside Horizon Loft", slug: "lakeside-horizon-loft", status: "occupied", guest: "Mehta" },
+    { number: "103", floor: "Floor 1 · Canopy", type: "Timberline Courtyard Room", slug: "timberline-courtyard-room", status: "clean" },
+    { number: "104", floor: "Floor 1 · Canopy", type: "Timberline Courtyard Room", slug: "timberline-courtyard-room", status: "clean" },
+    { number: "201", floor: "Floor 2 · Lakehouse", type: "Lakeside Horizon Loft", slug: "lakeside-horizon-loft", status: "clean" },
     { number: "202", floor: "Floor 2 · Lakehouse", type: "Lakeside Horizon Loft", slug: "lakeside-horizon-loft", status: "clean" },
-    { number: "203", floor: "Floor 2 · Lakehouse", type: "Lakeside Horizon Loft", slug: "lakeside-horizon-loft", status: "dirty", assignee: "Suresh" },
-    { number: "204", floor: "Floor 2 · Lakehouse", type: "Lakeside Horizon Loft", slug: "lakeside-horizon-loft", status: "ooo", note: "AC servicing" },
-    { number: "301", floor: "Floor 3 · Villas", type: "Sandstone Garden Villa", slug: "sandstone-garden-villa", status: "occupied", guest: "Nair" },
+    { number: "203", floor: "Floor 2 · Lakehouse", type: "Lakeside Horizon Loft", slug: "lakeside-horizon-loft", status: "clean" },
+    { number: "204", floor: "Floor 2 · Lakehouse", type: "Lakeside Horizon Loft", slug: "lakeside-horizon-loft", status: "clean" },
+    { number: "301", floor: "Floor 3 · Villas", type: "Sandstone Garden Villa", slug: "sandstone-garden-villa", status: "clean" },
     { number: "302", floor: "Floor 3 · Villas", type: "Sandstone Garden Villa", slug: "sandstone-garden-villa", status: "clean" },
     { number: "303", floor: "Floor 3 · Villas", type: "Sandstone Garden Villa", slug: "sandstone-garden-villa", status: "clean" },
-    { number: "304", floor: "Floor 3 · Villas", type: "Sandstone Garden Villa", slug: "sandstone-garden-villa", status: "dirty", assignee: "Kiran" },
+    { number: "304", floor: "Floor 3 · Villas", type: "Sandstone Garden Villa", slug: "sandstone-garden-villa", status: "clean" },
   ];
 
-  const reservations: AdminReservation[] = [
-    {
-      ref: "SN-2810",
-      guest: { name: "Aarav Patel", sub: "Direct", email: "aarav.patel@example.com", phone: "+91 98250 11223" },
-      room: "Forest Canopy Suite",
-      roomUnit: "101",
-      checkIn: addDaysIso(-1),
-      checkOut: addDaysIso(2),
-      nights: 3,
-      status: "Checked in",
-      total: 14400,
-    },
-    {
-      ref: "SN-2811",
-      guest: { name: "Riya Mehta", sub: "Booking.com", email: "riya.mehta@example.com", phone: "+91 98791 44556" },
-      room: "Lakeside Horizon Loft",
-      roomUnit: "201",
-      checkIn: addDaysIso(0),
-      checkOut: addDaysIso(2),
-      nights: 2,
-      status: "Checked in",
-      total: 7800,
-    },
-    {
-      ref: "SN-2812",
-      guest: { name: "Priya Nair", sub: "Direct", email: "priya.nair@example.com", phone: "+91 99099 77889" },
-      room: "Sandstone Garden Villa",
-      roomUnit: "301",
-      checkIn: addDaysIso(0),
-      checkOut: addDaysIso(4),
-      nights: 4,
-      status: "Checked in",
-      total: 24800,
-    },
-    {
-      ref: "SN-2813",
-      guest: { name: "Kabir Shah", sub: "MakeMyTrip", email: "kabir.shah@example.com", phone: "+91 97129 25900" },
-      room: "Sandstone Garden Villa",
-      roomUnit: "302",
-      checkIn: addDaysIso(1),
-      checkOut: addDaysIso(3),
-      nights: 2,
-      status: "Pending",
-      total: 12400,
-    },
-    {
-      ref: "SN-2814",
-      guest: { name: "Neha Joshi", sub: "Goibibo", email: "neha.joshi@example.com", phone: "+91 98240 66112" },
-      room: "Lakeside Horizon Loft",
-      roomUnit: "202",
-      checkIn: addDaysIso(2),
-      checkOut: addDaysIso(5),
-      nights: 3,
-      status: "Confirmed",
-      total: 11700,
-    },
-    {
-      ref: "SN-2815",
-      guest: { name: "Vikram Desai", sub: "Direct", email: "vikram.d@example.com", phone: "+91 98980 33221" },
-      room: "Timberline Courtyard Room",
-      roomUnit: "103",
-      checkIn: addDaysIso(3),
-      checkOut: addDaysIso(7),
-      nights: 4,
-      status: "Pending",
-      total: 12800,
-    },
-  ];
+  const reservations: AdminReservation[] = [];
 
-  const guests: AdminGuest[] = [
-    {
-      id: "g-1",
-      guest: { name: "Priya Nair", sub: "priya.nair@example.com" },
-      phone: "+91 99099 77889",
-      country: "India",
-      tier: "Platinum",
-      stays: 7,
-      nights: 22,
-      spend: 42800,
-      since: "Jan 2025",
-      tags: ["VIP", "Direct"],
-    },
-    {
-      id: "g-2",
-      guest: { name: "Aarav Patel", sub: "aarav.patel@example.com" },
-      phone: "+91 98250 11223",
-      country: "India",
-      tier: "Gold",
-      stays: 4,
-      nights: 12,
-      spend: 18500,
-      since: "Mar 2025",
-      tags: ["Direct", "Long stay"],
-    },
-    {
-      id: "g-3",
-      guest: { name: "Riya Mehta", sub: "riya.mehta@example.com" },
-      phone: "+91 98791 44556",
-      country: "India",
-      tier: "Silver",
-      stays: 2,
-      nights: 5,
-      spend: 10495,
-      since: "Jun 2025",
-      tags: ["Corporate"],
-    },
-    {
-      id: "g-4",
-      guest: { name: "Kabir Shah", sub: "kabir.shah@example.com" },
-      phone: "+91 97129 25900",
-      country: "India",
-      tier: "Member",
-      stays: 1,
-      nights: 2,
-      spend: 4598,
-      since: "Dec 2025",
-      tags: ["New"],
-    },
-  ];
+  const guests: AdminGuest[] = [];
 
-  const activity: ActivityEvent[] = [
-    { id: "a-1", title: "Priya Nair checked in", detail: "Villa 301 · Sandstone Garden Villa", time: "10 mins ago", tone: "success" },
-    { id: "a-2", title: "New pending reservation", detail: "Kabir Shah · SN-2813 (Sandstone Garden Villa)", time: "38 mins ago", tone: "warning" },
-    { id: "a-3", title: "Suite 104 under inspection", detail: "Assigned to Kiran", time: "1 hr ago", tone: "info" },
-    { id: "a-4", title: "Loft 204 marked Out of Order", detail: "AC servicing", time: "3 hrs ago", tone: "danger" },
-  ];
+  const activity: ActivityEvent[] = [];
 
-  const notifications: NotificationItem[] = [
-    { id: "n-1", title: "Pending booking SN-2813 awaits confirmation", time: "38m ago", unread: true },
-    { id: "n-2", title: "Rooms 103 & 203 marked dirty", time: "1h ago", unread: true },
-  ];
+  const notifications: NotificationItem[] = [];
 
   const settings: PropertySettings = {
-    profileName: "Nivasa Patel",
+    profileName: "Sujal Rana",
     profileEmail: "concierge@nivasa.com",
     profileRole: "General Manager",
     language: "en",
@@ -391,26 +260,7 @@ function createInitialState(): DormstelAppState {
     { code: "LONGSTAY15", discountPct: 15, minNights: 3, active: true, label: "15% off stays of 3+ nights" },
   ];
 
-  const reviews: GuestReview[] = [
-    {
-      id: "rev-1",
-      hotelSlug: "staynest-sanctuary",
-      guestName: "Priya Nair",
-      rating: 5,
-      comment: "Peaceful forest views, spotless suite, and super attentive concierge.",
-      createdAt: "2026-12-12",
-      approved: true,
-    },
-    {
-      id: "rev-2",
-      hotelSlug: "staynest-lakehouse",
-      guestName: "Aarav Patel",
-      rating: 5,
-      comment: "Waking up by the lake was unforgettable. Smooth check-in and great breakfast.",
-      createdAt: "2026-12-18",
-      approved: true,
-    },
-  ];
+  const reviews: GuestReview[] = [];
 
   return {
     currentUser: null,

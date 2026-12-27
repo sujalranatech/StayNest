@@ -2,16 +2,16 @@ export function KpiStatTile({
   label,
   value,
   change,
-  period = "vs last month",
+  period = "Live",
   invert = false,
 }: {
   label: string;
   value: string;
-  change: number;
+  change?: number;
   period?: string;
   invert?: boolean;
 }) {
-  const positive = invert ? change <= 0 : change >= 0;
+  const positive = invert ? (change ?? 0) <= 0 : (change ?? 0) >= 0;
   return (
     <div className="lobby-card">
       <div style={{ fontSize: "0.78rem", color: "var(--c-text-3)", fontWeight: 600 }}>{label}</div>
@@ -27,9 +27,11 @@ export function KpiStatTile({
         {value}
       </div>
       <div className="d-flex align-items-center gap-2" style={{ fontSize: "0.76rem" }}>
-        <span className={`lobby-pill ${positive ? "lobby-pill--success" : "lobby-pill--danger"}`}>
-          {change > 0 ? `+${change}%` : `${change}%`}
-        </span>
+        {change !== undefined && (
+          <span className={`lobby-pill ${positive ? "lobby-pill--success" : "lobby-pill--danger"}`}>
+            {change > 0 ? `+${change}%` : `${change}%`}
+          </span>
+        )}
         <span style={{ color: "var(--c-text-3)" }}>{period}</span>
       </div>
     </div>

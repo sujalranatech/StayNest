@@ -4,7 +4,6 @@ import {
   ChannelMixCard,
   KpiStatTile,
   OccupancyGauge,
-  RevenueAreaChart,
 } from "../../components/admin/LobbyCharts";
 import { Link } from "../../router";
 import { useDormstelStore } from "../../store/dormstelStore";
@@ -21,7 +20,7 @@ export function AdminDashboardPage() {
   const totalNights = state.reservations
     .filter((r) => r.status !== "Cancelled")
     .reduce((sum, r) => sum + r.nights, 0);
-  const adr = totalNights > 0 ? Math.round(totalRevenue / totalNights) : 1799;
+  const adr = totalNights > 0 ? Math.round(totalRevenue / totalNights) : 0;
   const revPar = Math.round((adr * occupancyPct) / 100);
 
   const arrivals = state.reservations.filter((r) => r.status === "Confirmed" || r.status === "Pending");
@@ -54,25 +53,50 @@ export function AdminDashboardPage() {
       </div>
 
       <div className="lobby-grid lobby-grid--kpis">
-        <KpiStatTile label="Occupancy" value={`${occupancyPct}%`} change={6.4} />
-        <KpiStatTile label="ADR" value={`₹${adr.toLocaleString("en-IN")}`} change={4.2} />
-        <KpiStatTile label="RevPAR" value={`₹${revPar.toLocaleString("en-IN")}`} change={9.1} />
+        <KpiStatTile label="Occupancy" value={`${occupancyPct}%`} period={`${occupiedCount} of ${state.roomUnits.length} units`} />
+        <KpiStatTile label="ADR" value={`₹${adr.toLocaleString("en-IN")}`} period="Avg daily rate" />
+        <KpiStatTile label="RevPAR" value={`₹${revPar.toLocaleString("en-IN")}`} period="Revenue per room" />
         <KpiStatTile
           label="Active Revenue"
           value={`₹${totalRevenue.toLocaleString("en-IN")}`}
-          change={12.5}
+          period={`${state.reservations.filter((r) => r.status !== "Cancelled").length} active bookings`}
         />
       </div>
 
       <div className="lobby-grid lobby-grid--2-1">
-        <RevenueAreaChart
-          categories={["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6"]}
-          series={[
-            { name: "Supreme Room", color: "var(--chart-1)", data: [24, 29, 33, 31, 39, 44] },
-            { name: "Deluxe Room", color: "var(--chart-2)", data: [19, 22, 25, 28, 30, 35] },
-            { name: "Premium Dorms", color: "var(--chart-3)", data: [14, 16, 18, 21, 22, 26] },
-          ]}
-        />
+        <div className="lobby-card">
+          <h2 className="lobby-card__title">Revenue by suite</h2>
+          <div className="lobby-card__sub">Live totals from MongoDB reservations</div>
+          <div className="lobby-table-wrap">
+            <table className="lobby-table">
+              <thead>
+                <tr>
+                  <th>Suite</th>
+                  <th>Bookings</th>
+                  <th>Nights</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.rooms.map((rm) => {
+                  const rmRes = state.reservations.filter(
+                    (r) => r.status !== "Cancelled" && r.room.toLowerCase() === rm.name.toLowerCase()
+                  );
+                  const rmNights = rmRes.reduce((acc, r) => acc + (r.nights || 0), 0);
+                  const rmRev = rmRes.reduce((acc, r) => acc + (r.total || 0), 0);
+                  return (
+                    <tr key={rm.slug}>
+                      <td style={{ fontWeight: 600 }}>{rm.name}</td>
+                      <td>{rmRes.length}</td>
+                      <td>{rmNights}</td>
+                      <td style={{ fontWeight: 700 }}>₹{rmRev.toLocaleString("en-IN")}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
         <OccupancyGauge
           value={occupancyPct}
           subtitle={`${occupiedCount} of ${state.roomUnits.length} units occupied`}

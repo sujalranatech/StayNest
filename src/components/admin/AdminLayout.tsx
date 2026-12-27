@@ -342,6 +342,13 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
               >
                 ☰
               </button>
+              <div className="d-none d-sm-flex align-items-center gap-2" style={{ fontSize: "0.84rem" }}>
+                <span style={{ color: "var(--c-text-3)", fontWeight: 500 }}>
+                  {isWebsiteEditor ? "Site Editor" : "Hotel Ops"}
+                </span>
+                <span style={{ color: "var(--c-text-3)" }}>/</span>
+                <span style={{ color: "var(--c-text-1)", fontWeight: 700 }}>{title}</span>
+              </div>
             </div>
 
             <div className="d-flex align-items-center gap-2" style={{ position: "relative" }}>

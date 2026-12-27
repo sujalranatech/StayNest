@@ -15,64 +15,64 @@
 }
 
 .theme-lobby[data-theme="light"] {
-  --c-bg: #f4f8fc;
+  --c-bg: #f8f6f2;
   --c-bg-1: #ffffff;
-  --c-bg-2: #eef1f6;
-  --c-surface: rgba(15, 23, 42, 0.025);
-  --c-border: rgba(15, 23, 42, 0.1);
-  --c-text-1: #0f172a;
-  --c-text-2: #475569;
-  --c-text-3: #64748b;
-  --c-primary: #0369a1;
-  --c-primary-light: #0369a1;
-  --c-primary-glow: rgba(3, 105, 161, 0.14);
-  --c-accent: #0c4a6e;
-  --app-accent: #0369a1;
-  --chart-1: #1d4ed8;
-  --chart-2: #0284c7;
-  --chart-3: #0d9488;
-  --chart-4: #4f46e5;
-  --chart-5: #0369a1;
+  --c-bg-2: #efeae0;
+  --c-surface: rgba(26, 46, 32, 0.03);
+  --c-border: rgba(26, 46, 32, 0.1);
+  --c-text-1: #111a13;
+  --c-text-2: #435247;
+  --c-text-3: #647368;
+  --c-primary: #1a2e20;
+  --c-primary-light: #2d4f38;
+  --c-primary-glow: rgba(26, 46, 32, 0.1);
+  --c-accent: #b08d57;
+  --app-accent: #1a2e20;
+  --chart-1: #1a2e20;
+  --chart-2: #2d4f38;
+  --chart-3: #b08d57;
+  --chart-4: #475569;
+  --chart-5: #0d9488;
   --chart-6: #15803d;
   --chart-7: #7c3aed;
-  --chart-8: #475569;
+  --chart-8: #64748b;
   --c-on-primary: #ffffff;
   --c-success: #047857;
   --c-warning: #a16207;
   --c-danger: #b91c1c;
   --chart-surface: #ffffff;
-  --chart-grid: rgba(15, 23, 42, 0.08);
-  --chart-axis: rgba(15, 23, 42, 0.22);
+  --chart-grid: rgba(26, 46, 32, 0.08);
+  --chart-axis: rgba(26, 46, 32, 0.22);
   color-scheme: light;
 }
 
 .theme-lobby[data-theme="dark"] {
-  --c-bg: #03060b;
-  --c-bg-1: #070b12;
-  --c-bg-2: #0c1220;
+  --c-bg: #080d0a;
+  --c-bg-1: #0f1712;
+  --c-bg-2: #17231c;
   --c-surface: rgba(148, 163, 184, 0.06);
   --c-border: rgba(148, 163, 184, 0.16);
-  --c-text-1: #f1f5f9;
-  --c-text-2: #a9b3c4;
-  --c-text-3: #8a96aa;
-  --c-primary: #38bdf8;
-  --c-primary-light: #38bdf8;
-  --c-primary-glow: rgba(56, 189, 248, 0.16);
-  --c-accent: #e0f2fe;
-  --app-accent: #38bdf8;
-  --chart-1: #2563eb;
-  --chart-2: #38bdf8;
-  --chart-3: #14b8a6;
+  --c-text-1: #f1f5f2;
+  --c-text-2: #aebcb2;
+  --c-text-3: #839488;
+  --c-primary: #6ee7b7;
+  --c-primary-light: #6ee7b7;
+  --c-primary-glow: rgba(110, 231, 183, 0.14);
+  --c-accent: #d4b483;
+  --app-accent: #6ee7b7;
+  --chart-1: #6ee7b7;
+  --chart-2: #34d399;
+  --chart-3: #d4b483;
   --chart-4: #6366f1;
   --chart-5: #0ea5e9;
   --chart-6: #22c55e;
   --chart-7: #8b5cf6;
   --chart-8: #64748b;
-  --c-on-primary: #04121c;
+  --c-on-primary: #062116;
   --c-success: #4ade80;
   --c-warning: #fbbf24;
   --c-danger: #f87171;
-  --chart-surface: #070b12;
+  --chart-surface: #0f1712;
   --chart-grid: rgba(148, 163, 184, 0.12);
   --chart-axis: rgba(148, 163, 184, 0.3);
   color-scheme: dark;
@@ -267,6 +267,7 @@
   border-radius: var(--r-lg);
   border: 1px solid var(--c-border);
   background: var(--c-bg-1);
+  box-shadow: 0 1px 3px rgba(17, 26, 19, 0.04), 0 8px 24px -16px rgba(17, 26, 19, 0.08);
   min-width: 0;
 }
 
@@ -296,7 +297,9 @@
   color: var(--c-text-1);
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .lobby-btn:hover {
@@ -318,10 +321,12 @@
 .lobby-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .lobby-pill--success {
@@ -361,20 +366,30 @@
 
 .lobby-table th {
   text-align: left;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--c-text-3);
-  padding: 10px 12px;
+  background: var(--c-surface);
+  padding: 11px 14px;
   border-bottom: 1px solid var(--c-border);
   white-space: nowrap;
 }
 
 .lobby-table td {
-  padding: 11px 12px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--c-border);
   color: var(--c-text-1);
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.lobby-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.lobby-table tbody tr:hover {
+  background: var(--c-surface);
 }
 
 .lobby-table tr:last-child td {
