@@ -294,6 +294,12 @@
 }
 
 @media (max-width: 600px) {
+  .sn-whatsapp-concierge {
+    position: static !important;
+    width: max-content;
+    max-width: calc(100% - 40px);
+    margin: 20px 20px 24px auto;
+  }
   .sn-footer-grid {
     grid-template-columns: 1fr !important;
   }

@@ -163,6 +163,7 @@ export function NivasaLayout({ overlayHeader = false, children }: StayNestLayout
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp with Nivasa Concierge"
+        className="sn-whatsapp-concierge"
         style={{
           position: "fixed",
           right: "20px",

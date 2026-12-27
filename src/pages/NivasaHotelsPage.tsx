@@ -1,16 +1,27 @@
 import { useState } from "react";
 import { NivasaLayout } from "../components/NivasaLayout";
 import { addDaysToIso, getTomorrowIso } from "../lib/dateUtils";
-import { Link } from "../router";
+import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
 export function NivasaHotelsPage() {
   const { state } = useDormstelStore();
   const tomorrowIso = getTomorrowIso();
+  const { search: locationSearch } = useRouter();
+  const params = new URLSearchParams(locationSearch);
+  const requestedCheckIn = params.get("checkIn");
+  const initialCheckIn = requestedCheckIn && /^\d{4}-\d{2}-\d{2}$/.test(requestedCheckIn) && requestedCheckIn >= tomorrowIso
+    ? requestedCheckIn
+    : tomorrowIso;
+  const requestedCheckOut = params.get("checkOut");
+  const initialCheckOut = requestedCheckOut && /^\d{4}-\d{2}-\d{2}$/.test(requestedCheckOut) && requestedCheckOut > initialCheckIn
+    ? requestedCheckOut
+    : addDaysToIso(initialCheckIn, 2);
+  const requestedRooms = Number(params.get("rooms"));
   const [search, setSearch] = useState("");
-  const [checkIn, setCheckIn] = useState(tomorrowIso);
-  const [checkOut, setCheckOut] = useState(() => addDaysToIso(tomorrowIso, 2));
-  const [roomsCount, setRoomsCount] = useState(1);
+  const [checkIn, setCheckIn] = useState(initialCheckIn);
+  const [checkOut, setCheckOut] = useState(initialCheckOut);
+  const [roomsCount, setRoomsCount] = useState(Number.isInteger(requestedRooms) && requestedRooms >= 1 && requestedRooms <= 4 ? requestedRooms : 1);
 
   const filteredHotels = state.hotels.filter((h) => {
     const q = search.trim().toLowerCase();
