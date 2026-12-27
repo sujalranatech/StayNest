@@ -468,6 +468,10 @@ app.post("/api/reservations/:ref/pay", async (req, res) => {
 app.post("/api/reservations/:ref/cancel", async (req, res) => {
   try {
     const { ref } = req.params;
+    const existing = await ReservationModel.findOne({ ref }).lean();
+    if (!existing) {
+      return res.status(404).json({ ok: false, error: "Reservation not found." });
+    }
     const update = {
       status: "Cancelled",
       ...(existing.paymentStatus === "Paid"
@@ -477,12 +481,9 @@ app.post("/api/reservations/:ref/cancel", async (req, res) => {
     const updated = await ReservationModel.findOneAndUpdate(
       { ref },
       { $set: update },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
 
-    if (!updated) {
-      return res.status(404).json({ ok: false, error: "Reservation not found." });
-    }
     return res.json({ ok: true, reservation: updated });
   } catch (err) {
     console.error("Cancel reservation error:", err);
