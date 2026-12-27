@@ -665,6 +665,7 @@ export function NivasaHomePage() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp with Nivasa Concierge"
+        title="Chat on WhatsApp"
         className="sn-whatsapp-concierge"
         style={{
           position: "fixed",
@@ -673,31 +674,21 @@ export function NivasaHomePage() {
           zIndex: 60,
           display: "inline-flex",
           alignItems: "center",
-          gap: "8px",
-          padding: "11px 18px",
+          justifyContent: "center",
+          width: "56px",
+          height: "56px",
           borderRadius: "999px",
-          background: "#1a2e20",
-          color: "#ffffff",
-          fontWeight: 600,
-          fontSize: "0.86rem",
-          textDecoration: "none",
-          boxShadow: "0 12px 28px rgba(0,0,0,0.22)",
+          background: "#ffffff",
+          boxShadow: "0 10px 26px rgba(0,0,0,0.22)",
+          overflow: "hidden",
+          border: "1px solid rgba(0,0,0,0.08)",
         }}
       >
-        <svg
-          width="17"
-          height="17"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-        </svg>
-        <span>WhatsApp Concierge</span>
+        <img
+          src="/assets/staynest/whatsapp-icon.jpg"
+          alt="WhatsApp Concierge"
+          style={{ width: "44px", height: "44px", objectFit: "cover", borderRadius: "999px" }}
+        />
       </a>
 
       <NivasaFooter />

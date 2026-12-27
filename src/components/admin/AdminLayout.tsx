@@ -32,6 +32,13 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
       return "light";
     }
   });
+  const [brandTheme, setBrandTheme] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("ack-brand-theme") === "true";
+    } catch {
+      return false;
+    }
+  });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
@@ -41,10 +48,11 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
     document.title = `${title} · ${state.settings.propertyName} — Nivasa OS`;
     try {
       localStorage.setItem("ack-theme", theme);
+      localStorage.setItem("ack-brand-theme", String(brandTheme));
     } catch {
       // ignore
     }
-  }, [title, state.settings.propertyName, theme]);
+  }, [title, state.settings.propertyName, theme, brandTheme]);
 
   const pendingCount = state.reservations.filter((r) => r.status === "Pending").length;
   const dirtyCount = state.roomUnits.filter((r) => r.status === "dirty").length;
@@ -220,7 +228,11 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
   };
 
   return (
-    <div className="theme-lobby" data-theme={theme}>
+    <div
+      className="theme-lobby"
+      data-theme={theme}
+      data-brand-theme={brandTheme ? "true" : "false"}
+    >
       <div className="lobby__shell">
         <aside className={`lobby__sidebar${sidebarOpen ? " open" : ""}`}>
           <div className="lobby__brand">
@@ -352,6 +364,32 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
             </div>
 
             <div className="d-flex align-items-center gap-2" style={{ position: "relative" }}>
+              <button
+                type="button"
+                className={`lobby-btn ${brandTheme ? "lobby-btn--primary" : ""}`}
+                onClick={() => {
+                  setTheme("light");
+                  setBrandTheme((b) => !b);
+                }}
+                title={brandTheme ? "Switch to Clean White Panel" : "Apply Website Theme Color"}
+                aria-label="Toggle website theme color"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </button>
+
               <button
                 type="button"
                 className="lobby-btn"
