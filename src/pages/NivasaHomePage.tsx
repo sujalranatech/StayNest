@@ -542,8 +542,8 @@ export function NivasaHomePage() {
                 className="text-decoration-none"
                 style={{ color: "inherit" }}
               >
-                <div className="sn-stay-img-wrap">
-                  <img src={att.image} alt={att.name} />
+                <div className="sn-stay-img-wrap" style={{ aspectRatio: "4 / 5" }}>
+                  <img src={att.image} alt={att.name} style={{ objectPosition: "center center" }} />
                 </div>
                 <div className="mt-3 px-1">
                   <div style={{ fontWeight: 600, fontSize: "1rem", color: "var(--sn-ink)" }}>
