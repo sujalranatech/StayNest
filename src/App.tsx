@@ -95,6 +95,13 @@ function AppRoutes() {
       />
     );
   }
+  if (normalized.startsWith("/admin/site-features/city/")) {
+    return (
+      <SiteFeaturesPage
+        editCityIdx={Number(normalized.replace("/admin/site-features/city/", ""))}
+      />
+    );
+  }
 
   if (normalized === "/" || normalized === "/index.html") {
     return <NivasaHomePage />;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NivasaLayout } from "../components/NivasaLayout";
 import { addDaysToIso, getTomorrowIso } from "../lib/dateUtils";
+import { inferCityFromLocation } from "../data/dormstelData";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
@@ -26,9 +27,11 @@ export function NivasaHotelsPage() {
 
   const filteredHotels = state.hotels.filter((h) => {
     const q = search.trim().toLowerCase();
+    const hotelCity = (h.city || inferCityFromLocation(h.location)).toLowerCase();
     return (
       !q ||
       h.name.toLowerCase().includes(q) ||
+      hotelCity.includes(q) ||
       h.location.split("(")[0].toLowerCase().includes(q)
     );
   });

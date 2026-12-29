@@ -32,6 +32,7 @@ export interface RoomData {
 export interface HotelData {
   slug: string;
   name: string;
+  city?: string;
   location: string;
   shortLocation: string;
   description: string;
@@ -43,6 +44,22 @@ export interface HotelData {
 
 export interface AttractionData {
   name: string;
+  city?: string;
+  image: string;
+}
+
+export function inferCityFromLocation(location = "", fallback = "Vadodara"): string {
+  const primary = location.split("(")[0].toLowerCase();
+  if (primary.includes("ekta nagar") || primary.includes("kevadia")) return "Ekta Nagar";
+  if (primary.includes("jambughoda")) return "Jambughoda";
+  if (primary.includes("godhra")) return "Godhra";
+  if (primary.includes("vadodara")) return "Vadodara";
+  return fallback;
+}
+
+export interface CityData {
+  name: string;
+  subtitle: string;
   image: string;
 }
 
@@ -139,6 +156,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "the-fern-vadodara",
     name: "The Fern Vadodara, Series by Marriott",
+    city: "Vadodara",
     location: "Vadodara, Gujarat, India (2.1 mi from center)",
     shortLocation: "Vadodara · 2.1 mi",
     description:
@@ -151,6 +169,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "the-fern-residency-vadodara",
     name: "The Fern Residency Vadodara, Series by Marriott",
+    city: "Vadodara",
     location: "Vadodara, Gujarat, India (2.1 mi from center)",
     shortLocation: "Vadodara · 2.1 mi",
     description:
@@ -163,6 +182,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "fairfield-by-marriott-vadodara",
     name: "Fairfield by Marriott Vadodara",
+    city: "Vadodara",
     location: "RC Dutt Road, Alkapuri, Vadodara, Gujarat, India (2.5 mi)",
     shortLocation: "Alkapuri, Vadodara · 2.5 mi",
     description:
@@ -175,6 +195,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "four-points-by-sheraton-vadodara",
     name: "Four Points by Sheraton Vadodara",
+    city: "Vadodara",
     location: "Vadodara, Gujarat, India (2.6 mi from center)",
     shortLocation: "Vadodara · 2.6 mi",
     description:
@@ -187,6 +208,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "the-fern-residency-alkapuri",
     name: "The Fern Residency Vadodara, Alkapuri, Series by Marriott",
+    city: "Vadodara",
     location: "Alkapuri, Vadodara, Gujarat, India (2.6 mi)",
     shortLocation: "Alkapuri, Vadodara · 2.6 mi",
     description:
@@ -199,6 +221,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "courtyard-by-marriott-vadodara",
     name: "Courtyard by Marriott Vadodara",
+    city: "Vadodara",
     location: "Sarabhai Campus, Alembic Road, Vadodara, Gujarat, India (2.9 mi)",
     shortLocation: "Alembic Road, Vadodara · 2.9 mi",
     description:
@@ -211,6 +234,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "bhanu-the-fern-jambughoda",
     name: "Bhanu The Fern Forest Resort & Spa Jambughoda, Series by Marriott",
+    city: "Jambughoda",
     location: "Jambughoda, Gujarat, India (33.2 mi from Vadodara)",
     shortLocation: "Jambughoda · 33.2 mi",
     description:
@@ -223,6 +247,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "the-fern-sardar-sarovar-ekta-nagar",
     name: "The Fern Sardar Sarovar Resort Ekta Nagar, Series by Marriott",
+    city: "Ekta Nagar",
     location: "Ekta Nagar (Statue of Unity), Gujarat, India (41.8 mi)",
     shortLocation: "Ekta Nagar · 41.8 mi",
     description:
@@ -235,6 +260,7 @@ export const HOTELS: HotelData[] = [
   {
     slug: "the-fern-residency-godhra",
     name: "The Fern Residency Godhra, Series by Marriott",
+    city: "Godhra",
     location: "Godhra, Gujarat, India (43.4 mi from Vadodara)",
     shortLocation: "Godhra · 43.4 mi",
     description:
@@ -445,18 +471,41 @@ export const FACILITIES: FacilityData[] = [
 ];
 
 export const ATTRACTIONS: AttractionData[] = [
-  { name: "Lakshmi Vilas Palace", image: "/assets/images/attractions/lakshmi-vilas-palace.webp" },
-  { name: "Statue Of Unity", image: "/assets/images/attractions/statue-of-unity.webp" },
-  { name: "Sayaji Baug", image: "/assets/images/attractions/sayaji-baug.webp" },
-  { name: "Sursagar Lake", image: "/assets/images/attractions/sursagar-lake.webp" },
-  { name: "Champaner-Pavagadh", image: "/assets/images/attractions/pavagadh.webp" },
-  { name: "Jambughoda Sanctuary", image: "/assets/images/attractions/jambughoda.webp" },
-  { name: "Baroda Museum", image: "/assets/images/attractions/baroda-museum.webp" },
-  { name: "EME Temple", image: "/assets/images/attractions/eme-temple.webp" },
-  { name: "Shoolpaneshwar Sanctuary", image: "/assets/images/attractions/sulpaneshvar.webp" },
+  { name: "Lakshmi Vilas Palace", city: "Vadodara", image: "/assets/images/attractions/lakshmi-vilas-palace.webp" },
+  { name: "Statue Of Unity", city: "Ekta Nagar", image: "/assets/images/attractions/statue-of-unity.webp" },
+  { name: "Sayaji Baug", city: "Vadodara", image: "/assets/images/attractions/sayaji-baug.webp" },
+  { name: "Sursagar Lake", city: "Vadodara", image: "/assets/images/attractions/sursagar-lake.webp" },
+  { name: "Champaner-Pavagadh", city: "Godhra", image: "/assets/images/attractions/pavagadh.webp" },
+  { name: "Jambughoda Sanctuary", city: "Jambughoda", image: "/assets/images/attractions/jambughoda.webp" },
+  { name: "Baroda Museum", city: "Vadodara", image: "/assets/images/attractions/baroda-museum.webp" },
+  { name: "EME Temple", city: "Vadodara", image: "/assets/images/attractions/eme-temple.webp" },
+  { name: "Shoolpaneshwar Sanctuary", city: "Ekta Nagar", image: "/assets/images/attractions/sulpaneshvar.webp" },
 ];
 
 export const ATTRACTION_LIST_GRID: AttractionData[] = ATTRACTIONS;
+
+export const CITIES: CityData[] = [
+  {
+    name: "Vadodara",
+    subtitle: "Heritage, Gardens & Urban Stays",
+    image: "/assets/images/cities/vadodara.webp",
+  },
+  {
+    name: "Ekta Nagar",
+    subtitle: "Statue of Unity & Narmada Valley",
+    image: "/assets/images/cities/ekta-nagar.webp",
+  },
+  {
+    name: "Jambughoda",
+    subtitle: "Forest Sanctuary & Spa Retreats",
+    image: "/assets/images/cities/jambughoda.webp",
+  },
+  {
+    name: "Godhra",
+    subtitle: "Panchmahal Gateway & Heritage",
+    image: "/assets/images/cities/godhra.webp",
+  },
+];
 
 export const EXPLORE_STAY_CARDS = [
   {

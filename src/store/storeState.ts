@@ -1,5 +1,6 @@
 import {
   ATTRACTIONS as INITIAL_ATTRACTIONS,
+  CITIES as INITIAL_CITIES,
   FACILITIES as INITIAL_FACILITIES,
   HERO_SLIDES as INITIAL_HERO_SLIDES,
   HOTELS as INITIAL_HOTELS,
@@ -7,6 +8,7 @@ import {
   ROOMS as INITIAL_ROOMS,
   STATS as INITIAL_STATS,
   type AttractionData,
+  type CityData,
   type FacilityData,
   type HeroSlide,
   type HotelData,
@@ -185,6 +187,7 @@ export interface DormstelAppState {
   stats: StatItem[];
   facilities: FacilityData[];
   attractions: AttractionData[];
+  cities: CityData[];
   luxuries: LuxuryItem[];
   coupons?: CouponCode[];
   reviews?: GuestReview[];
@@ -269,6 +272,7 @@ export function createInitialState(): DormstelAppState {
     stats: INITIAL_STATS,
     facilities: INITIAL_FACILITIES,
     attractions: INITIAL_ATTRACTIONS,
+    cities: INITIAL_CITIES,
     luxuries: INITIAL_LUXURIES,
     coupons,
     reviews,

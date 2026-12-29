@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { NivasaLayout } from "../components/NivasaLayout";
 import { stayNestApi } from "../lib/api";
 import { addDaysToIso, getTomorrowIso, isValidIsoDate, validateBookingDates } from "../lib/dateUtils";
+import { inferCityFromLocation } from "../data/dormstelData";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
@@ -19,6 +20,21 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
     );
     return matched.length > 0 ? matched : state.rooms;
   }, [state.rooms, hotel.name]);
+
+  const hotelCity = hotel.city || inferCityFromLocation(hotel.location);
+
+  const nearbyPlaces = useMemo(() => {
+    const cityKey = hotelCity.toLowerCase();
+    const matched = state.attractions.filter((att) => {
+      if (att.city) return att.city.toLowerCase() === cityKey;
+      const n = att.name.toLowerCase();
+      if (cityKey === "ekta nagar") return n.includes("unity") || n.includes("shoolpaneshwar");
+      if (cityKey === "jambughoda") return n.includes("jambughoda") || n.includes("pavagadh");
+      if (cityKey === "godhra") return n.includes("pavagadh") || n.includes("champaner");
+      return !n.includes("unity") && !n.includes("jambughoda") && !n.includes("shoolpaneshwar");
+    });
+    return matched.length > 0 ? matched : state.attractions.slice(0, 3);
+  }, [state.attractions, hotelCity]);
 
   const tomorrowIso = getTomorrowIso();
   const params = new URLSearchParams(search);
@@ -347,6 +363,57 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
                     style={{ border: 0, display: "block" }}
                     loading="lazy"
                   ></iframe>
+                </div>
+              </div>
+
+              {/* Nearby Popular Places in this City */}
+              <div>
+                <div className="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                  <div>
+                    <p className="sn-eyebrow mb-1">Explore {hotelCity}</p>
+                    <h2 className="sn-display" style={{ fontSize: "1.9rem", margin: 0 }}>
+                      Nearby popular places
+                    </h2>
+                  </div>
+                  <Link to="/destinations" className="sn-btn-outline" style={{ padding: "6px 14px", fontSize: "0.82rem" }}>
+                    All Destinations →
+                  </Link>
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 210px), 1fr))",
+                    gap: "18px",
+                  }}
+                >
+                  {nearbyPlaces.map((place, idx) => (
+                    <Link
+                      key={`${place.name}-${idx}`}
+                      to="/destinations"
+                      className="text-decoration-none"
+                      style={{
+                        borderRadius: "18px",
+                        overflow: "hidden",
+                        background: "#ffffff",
+                        border: "1px solid var(--sn-border)",
+                        color: "inherit",
+                        display: "flex",
+                        flexDirection: "column",
+                      }}
+                    >
+                      <div className="sn-stay-img-wrap" style={{ borderRadius: 0, aspectRatio: "4 / 5" }}>
+                        <img src={place.image} alt={place.name} style={{ objectPosition: "center center" }} />
+                      </div>
+                      <div className="p-3">
+                        <div style={{ fontWeight: 600, fontSize: "0.95rem", color: "var(--sn-ink)" }}>
+                          {place.name}
+                        </div>
+                        <div style={{ fontSize: "0.78rem", color: "var(--sn-muted)" }}>
+                          {place.city || hotelCity} · Popular Sight
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
               </div>
 

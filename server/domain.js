@@ -84,7 +84,7 @@ export function publicReservation(r) {
   }
   return safe;
 }
-export const CONTENT_FIELDS = ['hotels', 'rooms', 'heroSlides', 'stats', 'facilities', 'attractions', 'luxuries', 'coupons', 'reviews', 'siteContent', 'roomUnits', 'settings'];
+export const CONTENT_FIELDS = ['hotels', 'rooms', 'heroSlides', 'stats', 'facilities', 'attractions', 'cities', 'luxuries', 'coupons', 'reviews', 'siteContent', 'roomUnits', 'settings'];
 const SETTINGS = ['profileName', 'profileEmail', 'profileRole', 'language', 'propertyName', 'currency', 'checkInTime', 'checkOutTime', 'notifyBookings', 'notifyHousekeeping', 'notifyReviews', 'notifyReports'];
 export function safeSettings(settings = {}, admin = false) {
   const fields = admin ? SETTINGS : ['propertyName', 'currency', 'checkInTime', 'checkOutTime'];
@@ -130,6 +130,7 @@ export function validateStatePatch(body, existing) {
   for (const c of next.coupons || []) requireValue(/^[A-Z0-9_-]{1,40}$/.test(c.code) && Number.isFinite(c.discountPct) && c.discountPct >= 0 && c.discountPct <= 90 && Number.isInteger(c.minNights) && c.minNights >= 1 && typeof c.active === 'boolean', 'Invalid promo code.');
   for (const slide of next.heroSlides || []) requireValue(safeImage(slide.image), 'Invalid hero image.');
   for (const attraction of next.attractions || []) requireValue(safeImage(attraction.image), 'Invalid destination image.');
+  for (const city of next.cities || []) requireValue(text(city.name || '', 80) && safeImage(city.image), 'Invalid city name or image.');
   for (const item of next.luxuries || []) requireValue(typeof item.to === 'string' && /^\/(?!\/)/.test(item.to), 'Links must point to a page on this website.');
   requireValue(next.settings.currency === 'INR' && /^\d{1,2}(:\d{2})?$/.test(next.settings.checkInTime) && Number(next.settings.checkInTime.split(':')[0]) < 24, 'Invalid currency or check-in time.');
   return patch;

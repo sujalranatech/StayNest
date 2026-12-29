@@ -2,7 +2,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ApiError, stayNestApi, type CheckoutConfig, type IntegrationStatus } from '../lib/api';
 import { createInitialState, type AdminReservation, type AdminSessionUser, type DormstelAppState, type GuestReview, type GuestUser, type NewBookingInput, type RegisteredUser, type ReservationStatus } from './storeState';
-import type { AttractionData, FacilityData, HeroSlide, HotelData, RoomData } from '../data/dormstelData';
+import type { AttractionData, CityData, FacilityData, HeroSlide, HotelData, RoomData } from '../data/dormstelData';
 import type { AdminRoomUnit, CouponCode, LuxuryItem, PropertySettings, SiteContent, StatItem } from './storeState';
 export * from './storeState';
 
@@ -24,7 +24,7 @@ interface StoreContextValue {
   addHotel: (hotel: HotelData) => void; updateHotel: (slug: string, partial: Partial<HotelData>) => void; updateHotels: (hotels: HotelData[]) => void; deleteHotel: (slug: string) => void;
   addRoom: (room: RoomData) => void; updateRoom: (slug: string, partial: Partial<RoomData>) => void; updateRooms: (rooms: RoomData[]) => void; deleteRoom: (slug: string) => void;
   updateHeroSlides: (slides: HeroSlide[]) => void; updateStats: (stats: StatItem[]) => void; updateFacilities: (facilities: FacilityData[]) => void;
-  updateAttractions: (attractions: AttractionData[]) => void; updateLuxuries: (luxuries: LuxuryItem[]) => void; updateCoupons: (coupons: CouponCode[]) => void;
+  updateAttractions: (attractions: AttractionData[]) => void; updateCities: (cities: CityData[]) => void; updateLuxuries: (luxuries: LuxuryItem[]) => void; updateCoupons: (coupons: CouponCode[]) => void;
   updateReviews: (reviews: GuestReview[]) => void; addReview: (review: Omit<GuestReview, 'id' | 'createdAt' | 'approved'> & { reservationRef: string }) => Promise<boolean>;
   updateSiteContent: (partial: Partial<SiteContent>) => void; updateSettings: (partial: Partial<PropertySettings>) => void; markAllNotificationsRead: () => Promise<void>;
 }
@@ -211,7 +211,7 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
     loginAdmin, logoutAdmin, loginGuest, registerGuest, authenticateGuest, logoutGuest, addBooking, markReservationPaid, updateReservationStatus, collectPayment, retryRefund, recordCashRefund,
     cycleRoomUnitStatus, updateRoomUnits: roomUnits => { stage({ roomUnits }); }, updateRoomPrice, addHotel, updateHotel, updateHotels, deleteHotel, addRoom, updateRoom, updateRooms, deleteRoom,
     updateHeroSlides: heroSlides => { stage({ heroSlides }); }, updateStats: stats => { stage({ stats }); }, updateFacilities: facilities => { stage({ facilities }); },
-    updateAttractions: attractions => { stage({ attractions }); }, updateLuxuries: luxuries => { stage({ luxuries }); }, updateCoupons: coupons => { stage({ coupons }); }, updateReviews: reviews => { stage({ reviews }); }, addReview,
+    updateAttractions: attractions => { stage({ attractions }); }, updateCities: cities => { stage({ cities }); }, updateLuxuries: luxuries => { stage({ luxuries }); }, updateCoupons: coupons => { stage({ coupons }); }, updateReviews: reviews => { stage({ reviews }); }, addReview,
     updateSiteContent: partial => { stage({ siteContent: { ...stateRef.current.siteContent, ...partial } }); }, updateSettings: partial => { stage({ settings: { ...stateRef.current.settings, ...partial } }); }, markAllNotificationsRead,
   }}>{children}</StoreContext.Provider>;
 }

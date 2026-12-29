@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { AdminLayout } from "../../components/admin/AdminLayout";
 import { ImageUploadField } from "../../components/admin/ImageUploadField";
-import type { AttractionData, FacilityData } from "../../data/dormstelData";
+import type { AttractionData, CityData, FacilityData } from "../../data/dormstelData";
+import { CITIES as INITIAL_CITIES } from "../../data/dormstelData";
 import { Link } from "../../router";
 import { type CouponCode, type GuestReview, type LuxuryItem, useDormstelStore } from "../../store/dormstelStore";
 
-export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: number } = {}) {
-  const { state, publishChanges, updateAttractions } =
+export function SiteFeaturesPage({ editAttractionIdx, editCityIdx }: { editAttractionIdx?: number; editCityIdx?: number } = {}) {
+  const { state, publishChanges, updateAttractions, updateCities } =
     useDormstelStore();
   const [draftFacilitiesState, setDraftFacilities] = useState<FacilityData[] | null>(null);
   const [draftAttractionsState, setDraftAttractions] = useState<AttractionData[] | null>(null);
+  const [draftCitiesState, setDraftCities] = useState<CityData[] | null>(null);
   const [draftLuxuriesState, setDraftLuxuries] = useState<LuxuryItem[] | null>(null);
   const [draftCouponsState, setDraftCoupons] = useState<CouponCode[] | null>(null);
   const [draftReviewsState, setDraftReviews] = useState<GuestReview[] | null>(null);
@@ -18,6 +20,7 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
 
   const draftFacilities = isDirty && draftFacilitiesState ? draftFacilitiesState : state.facilities;
   const draftAttractions = isDirty && draftAttractionsState ? draftAttractionsState : state.attractions;
+  const draftCities = isDirty && draftCitiesState ? draftCitiesState : (state.cities && state.cities.length > 0 ? state.cities : INITIAL_CITIES);
   const draftLuxuries = isDirty && draftLuxuriesState ? draftLuxuriesState : state.luxuries;
   const draftCoupons = isDirty && draftCouponsState ? draftCouponsState : state.coupons || [];
   const draftReviews = isDirty && draftReviewsState ? draftReviewsState : state.reviews || [];
@@ -25,6 +28,12 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
   const [newFacility, setNewFacility] = useState("");
   const [newAttraction, setNewAttraction] = useState({
     name: "",
+    city: draftCities[0]?.name || "Vadodara",
+    image: "",
+  });
+  const [newCity, setNewCity] = useState({
+    name: "",
+    subtitle: "",
     image: "",
   });
   const [newLuxury, setNewLuxury] = useState("");
@@ -36,7 +45,7 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
   };
 
   const handleSave = async () => {
-    if (!await publishChanges({ facilities: draftFacilities, attractions: draftAttractions, luxuries: draftLuxuries, coupons: draftCoupons, reviews: draftReviews })) return;
+    if (!await publishChanges({ facilities: draftFacilities, attractions: draftAttractions, cities: draftCities, luxuries: draftLuxuries, coupons: draftCoupons, reviews: draftReviews })) return;
     setIsDirty(false);
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 2500);
@@ -45,6 +54,7 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
   const handleDiscard = () => {
     setDraftFacilities(null);
     setDraftAttractions(null);
+    setDraftCities(null);
     setDraftLuxuries(null);
     setDraftCoupons(null);
     setDraftReviews(null);
@@ -91,7 +101,7 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
         {editingAttraction ? (
           <div className="lobby-card">
             <div className="row g-3 align-items-center">
-              <div className="col-12 col-md-5">
+              <div className="col-12 col-md-4">
                 <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
                   Attraction Name
                 </label>
@@ -107,7 +117,28 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
                   }}
                 />
               </div>
-              <div className="col-12 col-md-7">
+              <div className="col-12 col-md-3">
+                <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  City / Area
+                </label>
+                <select
+                  className="lobby-input"
+                  value={editingAttraction.city || draftCities[0]?.name || "Vadodara"}
+                  onChange={(e) => {
+                    const next = [...draftAttractions];
+                    next[editAttractionIdx] = { ...editingAttraction, city: e.target.value };
+                    setDraftAttractions(next);
+                    markDirty();
+                  }}
+                >
+                  {draftCities.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-12 col-md-5">
                 <ImageUploadField
                   label="Attraction Image"
                   value={editingAttraction.image}
@@ -124,6 +155,124 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
           </div>
         ) : (
           <div className="lobby-card">This attraction could not be found.</div>
+        )}
+
+        <div
+          className="lobby-card d-flex flex-wrap justify-content-between align-items-center gap-3"
+          style={{ position: "sticky", bottom: "16px", zIndex: 20, boxShadow: "0 8px 28px rgba(0,0,0,0.12)" }}
+        >
+          <div style={{ fontSize: "0.86rem" }}>
+            {savedNotice ? (
+              <span className="lobby-pill lobby-pill--success">Saved &amp; published to website</span>
+            ) : isDirty ? (
+              <span className="lobby-pill lobby-pill--warning">Unsaved changes</span>
+            ) : (
+              <span style={{ color: "var(--c-text-3)" }}>All changes are published</span>
+            )}
+          </div>
+          <div className="d-flex gap-2">
+            {isDirty && (
+              <button type="button" className="lobby-btn" onClick={handleDiscard}>
+                Discard
+              </button>
+            )}
+            <button type="button" className="lobby-btn lobby-btn--primary" onClick={handleSave}>
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  const editingCity =
+    editCityIdx !== undefined && editCityIdx >= 0 && editCityIdx < draftCities.length
+      ? draftCities[editCityIdx]
+      : undefined;
+
+  if (editCityIdx !== undefined) {
+    return (
+      <AdminLayout
+        title={editingCity ? `Edit ${editingCity.name}` : "Edit City"}
+        current="site-features"
+      >
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <Link to="/admin/site-features" className="lobby-btn mb-2" style={{ display: "inline-flex" }}>
+              ← Back to Destinations &amp; Amenities
+            </Link>
+            <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-text-1)", margin: 0 }}>
+              {editingCity ? `Edit ${editingCity.name}` : "City not found"}
+            </h1>
+          </div>
+          {editingCity && (
+            <button
+              type="button"
+              className="lobby-btn lobby-btn--danger"
+              onClick={() => {
+                const next = draftCities.filter((_, i) => i !== editCityIdx);
+                setDraftCities(next);
+                updateCities(next);
+                setIsDirty(false);
+              }}
+            >
+              Remove City
+            </button>
+          )}
+        </div>
+
+        {editingCity ? (
+          <div className="lobby-card">
+            <div className="row g-3 align-items-center">
+              <div className="col-12 col-md-4">
+                <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  City Name
+                </label>
+                <input
+                  type="text"
+                  className="lobby-input"
+                  value={editingCity.name}
+                  onChange={(e) => {
+                    const next = [...draftCities];
+                    next[editCityIdx] = { ...editingCity, name: e.target.value };
+                    setDraftCities(next);
+                    markDirty();
+                  }}
+                />
+              </div>
+              <div className="col-12 col-md-4">
+                <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  Subtitle
+                </label>
+                <input
+                  type="text"
+                  className="lobby-input"
+                  value={editingCity.subtitle}
+                  onChange={(e) => {
+                    const next = [...draftCities];
+                    next[editCityIdx] = { ...editingCity, subtitle: e.target.value };
+                    setDraftCities(next);
+                    markDirty();
+                  }}
+                />
+              </div>
+              <div className="col-12 col-md-4">
+                <ImageUploadField
+                  label="City Image"
+                  value={editingCity.image}
+                  onChange={(img) => {
+                    const next = [...draftCities];
+                    next[editCityIdx] = { ...editingCity, image: img };
+                    setDraftCities(next);
+                    markDirty();
+                  }}
+                  previewHeight={96}
+                />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="lobby-card">This city could not be found.</div>
         )}
 
         <div
@@ -235,6 +384,129 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
         </div>
       </div>
 
+      {/* Cities */}
+      <div className="lobby-card">
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h2 className="lobby-card__title">Cities ({draftCities.length})</h2>
+            <div className="lobby-card__sub" style={{ marginBottom: 0 }}>
+              Cities shown in &ldquo;Choose your city&rdquo; on the Home page
+            </div>
+          </div>
+          <div className="d-flex flex-wrap gap-2 align-items-end">
+            <div>
+              <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                City Name
+              </label>
+              <input
+                type="text"
+                className="lobby-input"
+                style={{ width: "150px" }}
+                placeholder="City name…"
+                value={newCity.name}
+                onChange={(e) => setNewCity({ ...newCity, name: e.target.value })}
+              />
+            </div>
+            <div>
+              <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                Subtitle
+              </label>
+              <input
+                type="text"
+                className="lobby-input"
+                style={{ width: "190px" }}
+                placeholder="Short tagline…"
+                value={newCity.subtitle}
+                onChange={(e) => setNewCity({ ...newCity, subtitle: e.target.value })}
+              />
+            </div>
+            <ImageUploadField
+              label="City Image"
+              value={newCity.image}
+              onChange={(img) => setNewCity({ ...newCity, image: img })}
+              previewHeight={60}
+            />
+            <button
+              type="button"
+              className="lobby-btn lobby-btn--primary"
+              onClick={() => {
+                if (!newCity.name.trim()) return;
+                setDraftCities([
+                  ...draftCities,
+                  {
+                    name: newCity.name.trim(),
+                    subtitle: newCity.subtitle.trim() || "Curated Stays & Landmarks",
+                    image: newCity.image.trim() || "/assets/images/cities/vadodara.webp",
+                  },
+                ]);
+                setNewCity({ name: "", subtitle: "", image: "" });
+                markDirty();
+              }}
+            >
+              + Add
+            </button>
+          </div>
+        </div>
+        <div className="d-flex flex-column gap-2">
+          {draftCities.map((city, idx) => (
+            <div
+              key={`city-${idx}`}
+              style={{
+                border: "1px solid var(--c-border)",
+                borderRadius: "12px",
+                padding: "10px 12px",
+                background: "var(--c-surface)",
+              }}
+            >
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div className="d-flex align-items-center gap-3">
+                  <img
+                    src={city.image}
+                    alt={city.name}
+                    style={{
+                      width: 56,
+                      height: 40,
+                      objectFit: "cover",
+                      borderRadius: "8px",
+                      border: "1px solid var(--c-border)",
+                    }}
+                  />
+                  <div>
+                    <strong style={{ color: "var(--c-text-1)", fontSize: "0.9rem", display: "block" }}>
+                      {city.name}
+                    </strong>
+                    <span style={{ color: "var(--c-text-3)", fontSize: "0.78rem" }}>
+                      {city.subtitle}
+                    </span>
+                  </div>
+                </div>
+                <div className="d-flex gap-2">
+                  <Link
+                    to={`/admin/site-features/city/${idx}`}
+                    className="lobby-btn lobby-btn--primary"
+                    style={{ padding: "4px 10px", fontSize: "0.76rem" }}
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    className="lobby-btn lobby-btn--danger"
+                    style={{ padding: "4px 10px", fontSize: "0.76rem" }}
+                    onClick={() => {
+                      setDraftCities(draftCities.filter((_, i) => i !== idx));
+                      markDirty();
+                    }}
+                    aria-label={`Remove ${city.name}`}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Attractions */}
       <div className="lobby-card">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -252,11 +524,28 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
               <input
                 type="text"
                 className="lobby-input"
-                style={{ width: "170px" }}
+                style={{ width: "160px" }}
                 placeholder="Attraction name…"
                 value={newAttraction.name}
                 onChange={(e) => setNewAttraction({ ...newAttraction, name: e.target.value })}
               />
+            </div>
+            <div>
+              <label style={{ fontSize: "0.74rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                City
+              </label>
+              <select
+                className="lobby-input"
+                style={{ width: "140px" }}
+                value={newAttraction.city}
+                onChange={(e) => setNewAttraction({ ...newAttraction, city: e.target.value })}
+              >
+                {draftCities.map((c) => (
+                  <option key={c.name} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <ImageUploadField
               label="Attraction Image"
@@ -273,11 +562,13 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
                   ...draftAttractions,
                   {
                     name: newAttraction.name.trim(),
+                    city: newAttraction.city || draftCities[0]?.name || "Vadodara",
                     image: newAttraction.image.trim() || "/assets/staynest/ask-staynest-bg.png",
                   },
                 ]);
                 setNewAttraction({
                   name: "",
+                  city: draftCities[0]?.name || "Vadodara",
                   image: "",
                 });
                 markDirty();

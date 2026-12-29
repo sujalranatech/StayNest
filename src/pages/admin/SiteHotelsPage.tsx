@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { AdminLayout } from "../../components/admin/AdminLayout";
 import { ImageUploadField } from "../../components/admin/ImageUploadField";
 import type { HotelData } from "../../data/dormstelData";
+import { CITIES as INITIAL_CITIES, inferCityFromLocation } from "../../data/dormstelData";
 import { Link } from "../../router";
 import { useDormstelStore } from "../../store/dormstelStore";
 
@@ -20,14 +21,16 @@ export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
   const [savedNotice, setSavedNotice] = useState(false);
 
   const draftHotels = isDirty && draftHotelsState ? draftHotelsState : state.hotels;
+  const cityOptions = (state.cities && state.cities.length > 0 ? state.cities : INITIAL_CITIES).map((c) => c.name);
   const [showAdd, setShowAdd] = useState(false);
   const [newHotel, setNewHotel] = useState({
     name: "",
+    city: cityOptions[0] || "Vadodara",
     location: "",
     description: "",
     cardImage: "",
     amenitiesText: "Parking, Free WiFi, Breakfast, Air conditioning, Room service",
-    mapEmbedUrl: "https://www.google.com/maps?q=Coorg%20Karnataka&output=embed",
+    mapEmbedUrl: "https://www.google.com/maps?q=Vadodara%20Gujarat&output=embed",
   });
 
   const updateDraft = (slug: string, partial: Partial<HotelData>) => {
@@ -47,6 +50,7 @@ export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
     const created: HotelData = {
       slug,
       name: newHotel.name.trim(),
+      city: newHotel.city || inferCityFromLocation(newHotel.location),
       location: newHotel.location.trim(),
       shortLocation:
         newHotel.location.length > 32
@@ -71,6 +75,7 @@ export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
     setSavedNotice(false);
     setNewHotel({
       name: "",
+      city: cityOptions[0] || "Vadodara",
       location: "",
       description: "",
       cardImage: "/assets/staynest/hero.png",
@@ -144,6 +149,22 @@ export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
                   value={editingHotel.name}
                   onChange={(e) => updateDraft(editingHotel.slug, { name: e.target.value })}
                 />
+              </div>
+              <div className="col-12 col-md-4">
+                <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                  City
+                </label>
+                <select
+                  className="lobby-input"
+                  value={editingHotel.city || inferCityFromLocation(editingHotel.location)}
+                  onChange={(e) => updateDraft(editingHotel.slug, { city: e.target.value })}
+                >
+                  {cityOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="col-12 col-md-4">
                 <label style={{ fontSize: "0.76rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
@@ -263,7 +284,7 @@ export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
           <h2 className="lobby-card__title">Add New Hotel</h2>
           <div className="lobby-card__sub">Added to draft — click Save Changes at the bottom to publish</div>
           <div className="row g-3">
-            <div className="col-12 col-md-6">
+            <div className="col-12 col-md-4">
               <label style={{ fontSize: "0.78rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
                 Hotel Name *
               </label>
@@ -276,7 +297,23 @@ export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
                 onChange={(e) => setNewHotel({ ...newHotel, name: e.target.value })}
               />
             </div>
-            <div className="col-12 col-md-6">
+            <div className="col-12 col-md-4">
+              <label style={{ fontSize: "0.78rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
+                City *
+              </label>
+              <select
+                className="lobby-input"
+                value={newHotel.city}
+                onChange={(e) => setNewHotel({ ...newHotel, city: e.target.value })}
+              >
+                {cityOptions.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="col-12 col-md-4">
               <label style={{ fontSize: "0.78rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
                 Location *
               </label>
@@ -284,7 +321,7 @@ export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
                 type="text"
                 className="lobby-input"
                 required
-                placeholder="e.g. Coorg, Karnataka, India"
+                placeholder="e.g. Vadodara, Gujarat, India"
                 value={newHotel.location}
                 onChange={(e) => setNewHotel({ ...newHotel, location: e.target.value })}
               />

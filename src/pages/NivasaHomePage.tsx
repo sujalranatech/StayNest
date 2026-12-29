@@ -3,6 +3,7 @@ import { NivasaFooter } from "../components/NivasaFooter";
 import { ServiceNotice } from '../components/ServiceNotice';
 import { addDaysToIso, getTomorrowIso } from "../lib/dateUtils";
 import { Link, useRouter } from "../router";
+import { inferCityFromLocation } from "../data/dormstelData";
 import { useDormstelStore } from "../store/dormstelStore";
 import "../styles/nivasa.css";
 
@@ -489,7 +490,7 @@ export function NivasaHomePage() {
               gap: "24px",
             }}
           >
-            {[
+            {(state.cities && state.cities.length > 0 ? state.cities : [
               {
                 name: "Vadodara",
                 subtitle: "Heritage, Gardens & Urban Stays",
@@ -510,9 +511,9 @@ export function NivasaHomePage() {
                 subtitle: "Panchmahal Gateway & Heritage",
                 image: "/assets/images/cities/godhra.webp",
               },
-            ].map((city) => {
+            ]).map((city) => {
               const count = state.hotels.filter((h) =>
-                h.location.split("(")[0].toLowerCase().includes(city.name.toLowerCase())
+                (h.city || inferCityFromLocation(h.location)).toLowerCase() === city.name.toLowerCase()
               ).length;
               return (
                 <Link
