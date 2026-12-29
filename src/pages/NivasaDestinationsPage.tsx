@@ -1,4 +1,5 @@
 import { NivasaLayout } from "../components/NivasaLayout";
+import { inferAttractionCity } from "../data/dormstelData";
 import { Link } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
@@ -167,7 +168,7 @@ export function NivasaDestinationsPage() {
                     </p>
                     <div style={{ paddingTop: "8px", borderTop: "1px solid var(--sn-border)" }}>
                       <Link
-                        to="/hotels"
+                        to={`/hotels?city=${encodeURIComponent(inferAttractionCity(att))}&place=${encodeURIComponent(att.name)}`}
                         className="sn-btn-outline"
                         style={{
                           padding: "8px 16px",

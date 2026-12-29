@@ -10,6 +10,7 @@ const appStateSchema = new mongoose.Schema(
     stats: { type: mongoose.Schema.Types.Mixed, default: [] },
     facilities: { type: mongoose.Schema.Types.Mixed, default: [] },
     attractions: { type: mongoose.Schema.Types.Mixed, default: [] },
+    cities: { type: mongoose.Schema.Types.Mixed, default: [] },
     luxuries: { type: mongoose.Schema.Types.Mixed, default: [] },
     coupons: { type: mongoose.Schema.Types.Mixed, default: [] },
     reviews: { type: mongoose.Schema.Types.Mixed, default: [] },

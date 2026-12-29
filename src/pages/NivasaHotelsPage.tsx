@@ -20,6 +20,7 @@ export function NivasaHotelsPage() {
     : addDaysToIso(initialCheckIn, 2);
   const requestedRooms = Number(params.get("rooms"));
   const initialSearch = params.get("city") || params.get("search") || "";
+  const nearPlace = params.get("place") || "";
   const [search, setSearch] = useState(initialSearch);
   const [checkIn, setCheckIn] = useState(initialCheckIn);
   const [checkOut, setCheckOut] = useState(initialCheckOut);
@@ -48,8 +49,22 @@ export function NivasaHotelsPage() {
             Sanctuaries designed for calm.
           </h1>
           <p style={{ maxWidth: "560px", color: "var(--sn-muted)", marginTop: "14px", fontSize: "15px" }}>
-            Select your dates and explore a hotel to choose your room and reserve directly.
+            {nearPlace
+              ? `Showing nearest hotels to ${nearPlace}${search ? ` (${search})` : ""}.`
+              : "Select your dates and explore a hotel to choose your room and reserve directly."}
           </p>
+          {(nearPlace || search) && (
+            <div className="mt-2">
+              <button
+                type="button"
+                className="sn-btn-outline"
+                style={{ padding: "5px 14px", fontSize: "0.8rem" }}
+                onClick={() => setSearch("")}
+              >
+                Show All {state.hotels.length} Hotels ×
+              </button>
+            </div>
+          )}
 
           {/* Search & Dates Bar */}
           <div className="sn-search-bar mt-4" style={{ maxWidth: "960px" }}>

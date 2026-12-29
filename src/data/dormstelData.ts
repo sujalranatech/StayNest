@@ -57,6 +57,15 @@ export function inferCityFromLocation(location = "", fallback = "Vadodara"): str
   return fallback;
 }
 
+export function inferAttractionCity(att: Pick<AttractionData, "name" | "city">): string {
+  if (att.city) return att.city;
+  const n = att.name.toLowerCase();
+  if (n.includes("unity") || n.includes("shoolpaneshwar") || n.includes("sulpaneshvar")) return "Ekta Nagar";
+  if (n.includes("jambughoda")) return "Jambughoda";
+  if (n.includes("pavagadh") || n.includes("champaner") || n.includes("godhra")) return "Godhra";
+  return "Vadodara";
+}
+
 export interface CityData {
   name: string;
   subtitle: string;
@@ -157,8 +166,8 @@ export const HOTELS: HotelData[] = [
     slug: "the-fern-vadodara",
     name: "The Fern Vadodara, Series by Marriott",
     city: "Vadodara",
-    location: "Vadodara, Gujarat, India (2.1 mi from center)",
-    shortLocation: "Vadodara · 2.1 mi",
+    location: "Vadodara, Gujarat, India (3.4 km from center)",
+    shortLocation: "Vadodara · 3.4 km",
     description:
       "Business meets eco-smart style in the beating heart of Vadodara's Gateway to the Golden Corridor. Enjoy contemporary rooms, signature dining, and effortless access to the city's commercial hubs.",
     cardImage: MARRIOTT_EXTERIORS.fernVadodara,
@@ -170,8 +179,8 @@ export const HOTELS: HotelData[] = [
     slug: "the-fern-residency-vadodara",
     name: "The Fern Residency Vadodara, Series by Marriott",
     city: "Vadodara",
-    location: "Vadodara, Gujarat, India (2.1 mi from center)",
-    shortLocation: "Vadodara · 2.1 mi",
+    location: "Vadodara, Gujarat, India (3.4 km from center)",
+    shortLocation: "Vadodara · 3.4 km",
     description:
       "Explore Vadodara from our city-center base, steps from the railway station and bustling Alkapuri. Thoughtfully designed rooms with eco-friendly hospitality.",
     cardImage: MARRIOTT_EXTERIORS.fernResidencyVadodara,
@@ -183,8 +192,8 @@ export const HOTELS: HotelData[] = [
     slug: "fairfield-by-marriott-vadodara",
     name: "Fairfield by Marriott Vadodara",
     city: "Vadodara",
-    location: "RC Dutt Road, Alkapuri, Vadodara, Gujarat, India (2.5 mi)",
-    shortLocation: "Alkapuri, Vadodara · 2.5 mi",
+    location: "RC Dutt Road, Alkapuri, Vadodara, Gujarat, India (4.0 km)",
+    shortLocation: "Alkapuri, Vadodara · 4.0 km",
     description:
       "Stylish hotel in Vadodara city center with modern rooms, an on-site restaurant and a fitness center. Ideal for both corporate travelers and weekend getaways.",
     cardImage: MARRIOTT_EXTERIORS.fairfieldVadodara,
@@ -196,8 +205,8 @@ export const HOTELS: HotelData[] = [
     slug: "four-points-by-sheraton-vadodara",
     name: "Four Points by Sheraton Vadodara",
     city: "Vadodara",
-    location: "Vadodara, Gujarat, India (2.6 mi from center)",
-    shortLocation: "Vadodara · 2.6 mi",
+    location: "Vadodara, Gujarat, India (4.2 km from center)",
+    shortLocation: "Vadodara · 4.2 km",
     description:
       "Unlock unforgettable stays in central Vadodara with spacious guest rooms, high-speed Wi-Fi, curated dining, and dedicated event spaces.",
     cardImage: MARRIOTT_EXTERIORS.fourPointsVadodara,
@@ -209,8 +218,8 @@ export const HOTELS: HotelData[] = [
     slug: "the-fern-residency-alkapuri",
     name: "The Fern Residency Vadodara, Alkapuri, Series by Marriott",
     city: "Vadodara",
-    location: "Alkapuri, Vadodara, Gujarat, India (2.6 mi)",
-    shortLocation: "Alkapuri, Vadodara · 2.6 mi",
+    location: "Alkapuri, Vadodara, Gujarat, India (4.2 km)",
+    shortLocation: "Alkapuri, Vadodara · 4.2 km",
     description:
       "Perfectly placed in Alkapuri, explore everything Vadodara has to offer right from our doorstep with comfortable contemporary rooms and attentive service.",
     cardImage: MARRIOTT_EXTERIORS.fernAlkapuri,
@@ -222,8 +231,8 @@ export const HOTELS: HotelData[] = [
     slug: "courtyard-by-marriott-vadodara",
     name: "Courtyard by Marriott Vadodara",
     city: "Vadodara",
-    location: "Sarabhai Campus, Alembic Road, Vadodara, Gujarat, India (2.9 mi)",
-    shortLocation: "Alembic Road, Vadodara · 2.9 mi",
+    location: "Sarabhai Campus, Alembic Road, Vadodara, Gujarat, India (4.7 km)",
+    shortLocation: "Alembic Road, Vadodara · 4.7 km",
     description:
       "Upscale hospitality in Vadodara featuring refined rooms and suites, a serene pool, fitness center, and signature dining experiences.",
     cardImage: MARRIOTT_EXTERIORS.courtyardVadodara,
@@ -235,8 +244,8 @@ export const HOTELS: HotelData[] = [
     slug: "bhanu-the-fern-jambughoda",
     name: "Bhanu The Fern Forest Resort & Spa Jambughoda, Series by Marriott",
     city: "Jambughoda",
-    location: "Jambughoda, Gujarat, India (33.2 mi from Vadodara)",
-    shortLocation: "Jambughoda · 33.2 mi",
+    location: "Jambughoda, Gujarat, India (53.4 km from Vadodara)",
+    shortLocation: "Jambughoda · 53.4 km",
     description:
       "Escape to Bhanu The Fern, Jambughoda — amidst forests, lakes, and tranquil nature. Ideal for restorative retreats, family getaways, and wellness escapes.",
     cardImage: MARRIOTT_EXTERIORS.bhanuFernJambughoda,
@@ -248,8 +257,8 @@ export const HOTELS: HotelData[] = [
     slug: "the-fern-sardar-sarovar-ekta-nagar",
     name: "The Fern Sardar Sarovar Resort Ekta Nagar, Series by Marriott",
     city: "Ekta Nagar",
-    location: "Ekta Nagar (Statue of Unity), Gujarat, India (41.8 mi)",
-    shortLocation: "Ekta Nagar · 41.8 mi",
+    location: "Ekta Nagar (Statue of Unity), Gujarat, India (67.3 km)",
+    shortLocation: "Ekta Nagar · 67.3 km",
     description:
       "Centrally located resort in Ekta Nagar with 169 rooms, banquet halls, a swimming pool, spa, and a gym—minutes from the Statue of Unity.",
     cardImage: MARRIOTT_EXTERIORS.fernSardarSarovar,
@@ -261,8 +270,8 @@ export const HOTELS: HotelData[] = [
     slug: "the-fern-residency-godhra",
     name: "The Fern Residency Godhra, Series by Marriott",
     city: "Godhra",
-    location: "Godhra, Gujarat, India (43.4 mi from Vadodara)",
-    shortLocation: "Godhra · 43.4 mi",
+    location: "Godhra, Gujarat, India (69.8 km from Vadodara)",
+    shortLocation: "Godhra · 69.8 km",
     description:
       "Stay near Godhra downtown with seamless Dahod Road access, perfect for business, leisure, and events with modern amenities and warm hospitality.",
     cardImage: MARRIOTT_EXTERIORS.fernGodhra,

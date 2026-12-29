@@ -3,7 +3,7 @@ import { NivasaFooter } from "../components/NivasaFooter";
 import { ServiceNotice } from '../components/ServiceNotice';
 import { addDaysToIso, getTomorrowIso } from "../lib/dateUtils";
 import { Link, useRouter } from "../router";
-import { inferCityFromLocation } from "../data/dormstelData";
+import { inferAttractionCity, inferCityFromLocation } from "../data/dormstelData";
 import { useDormstelStore } from "../store/dormstelStore";
 import "../styles/nivasa.css";
 
@@ -623,26 +623,29 @@ export function NivasaHomePage() {
               gap: "24px",
             }}
           >
-            {state.attractions.slice(0, 6).map((att, idx) => (
-              <Link
-                key={`${att.name}-${idx}`}
-                to="/destinations"
-                className="text-decoration-none"
-                style={{ color: "inherit" }}
-              >
-                <div className="sn-stay-img-wrap" style={{ aspectRatio: "4 / 5" }}>
-                  <img src={att.image} alt={att.name} style={{ objectPosition: "center center" }} />
-                </div>
-                <div className="mt-3 px-1">
-                  <div style={{ fontWeight: 600, fontSize: "1rem", color: "var(--sn-ink)" }}>
-                    {att.name}
+            {state.attractions.slice(0, 6).map((att, idx) => {
+              const attCity = inferAttractionCity(att);
+              return (
+                <Link
+                  key={`${att.name}-${idx}`}
+                  to={`/hotels?city=${encodeURIComponent(attCity)}&place=${encodeURIComponent(att.name)}`}
+                  className="text-decoration-none"
+                  style={{ color: "inherit" }}
+                >
+                  <div className="sn-stay-img-wrap" style={{ aspectRatio: "4 / 5" }}>
+                    <img src={att.image} alt={att.name} style={{ objectPosition: "center center" }} />
                   </div>
-                  <div style={{ fontSize: "0.82rem", color: "var(--sn-muted)" }}>
-                    Popular Tourist Attraction
+                  <div className="mt-3 px-1">
+                    <div style={{ fontWeight: 600, fontSize: "1rem", color: "var(--sn-ink)" }}>
+                      {att.name}
+                    </div>
+                    <div style={{ fontSize: "0.82rem", color: "var(--sn-muted)" }}>
+                      {attCity} · View Nearest Hotels →
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
