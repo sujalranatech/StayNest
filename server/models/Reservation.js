@@ -13,22 +13,39 @@ const reservationSchema = new mongoose.Schema(
     hotelName: { type: String, default: "" },
     room: { type: String, required: true },
     roomUnit: { type: String, required: true },
+    roomUnits: { type: [String], default: undefined },
+    roomSlug: String,
+    hotelSlug: String,
+    roomsCount: { type: Number, min: 1, max: 4, default: 1 },
+    requestKey: String,
+    pricingVersion: Number,
+    subtotal: Number,
+    taxes: Number,
+    amountPaise: Number,
+    currency: { type: String, default: 'INR' },
+    holdExpiresAt: Date,
+    orderId: { type: String, index: true },
+    orderLeaseUntil: Date,
+    refundId: { type: String, index: true },
+    emailStatus: { type: String, enum: ['Pending', 'Sent', 'Failed', 'Disabled'], default: 'Pending' },
+    emailSentAt: Date,
+    emailLeaseUntil: Date,
     checkIn: { type: String, required: true },
     checkOut: { type: String, required: true },
     nights: { type: Number, required: true, min: 1 },
     status: {
       type: String,
       enum: ["Confirmed", "Checked in", "Checked out", "Pending", "Cancelled"],
-      default: "Confirmed",
+      default: "Pending",
     },
     paymentStatus: {
       type: String,
       enum: ["Paid", "Unpaid", "Refunded"],
-      default: "Paid",
+      default: "Unpaid",
     },
     refundStatus: {
       type: String,
-      enum: ["None", "Pending", "Refunded"],
+      enum: ["None", "Pending", "Refunded", "Failed"],
       default: "None",
     },
     discountCode: { type: String, default: "" },
@@ -44,6 +61,9 @@ const reservationSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+reservationSchema.index({ userEmail: 1, requestKey: 1 }, { unique: true, partialFilterExpression: { requestKey: { $type: 'string' } } });
+reservationSchema.index({ checkIn: 1, checkOut: 1, status: 1 });
 
 export const ReservationModel =
   mongoose.models.Reservation || mongoose.model("Reservation", reservationSchema);

@@ -1,0 +1,42 @@
+[
+  {
+    "page": "AdminDashboardPage",
+    "result": "PASS"
+  },
+  {
+    "page": "AdminReservationsPage",
+    "result": "PASS"
+  },
+  {
+    "page": "AdminRoomsPage",
+    "result": "PASS"
+  },
+  {
+    "page": "AdminGuestsPage",
+    "result": "PASS"
+  },
+  {
+    "page": "AdminReportsPage",
+    "result": "PASS"
+  },
+  {
+    "page": "AdminSettingsPage",
+    "result": "PASS"
+  },
+  {
+    "page": "SiteHotelsPage",
+    "result": "PASS"
+  },
+  {
+    "page": "SiteRoomsPage",
+    "result": "PASS"
+  },
+  {
+    "page": "SiteHeroPage",
+    "result": "PASS"
+  },
+  {
+    "page": "SiteFeaturesPage",
+    "result": "PASS"
+  }
+]

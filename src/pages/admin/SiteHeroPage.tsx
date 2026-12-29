@@ -6,7 +6,7 @@ import { Link } from "../../router";
 import { type SiteContent, type StatItem, useDormstelStore } from "../../store/dormstelStore";
 
 export function SiteHeroPage({ editSlideId }: { editSlideId?: number } = {}) {
-  const { state, updateHeroSlides, updateStats, updateSiteContent } = useDormstelStore();
+  const { state, publishChanges, updateHeroSlides } = useDormstelStore();
   const [draftContentState, setDraftContent] = useState<SiteContent | null>(null);
   const [draftSlidesState, setDraftSlides] = useState<HeroSlide[] | null>(null);
   const [draftStatsState, setDraftStats] = useState<StatItem[] | null>(null);
@@ -22,10 +22,8 @@ export function SiteHeroPage({ editSlideId }: { editSlideId?: number } = {}) {
     setSavedNotice(false);
   };
 
-  const handleSave = () => {
-    updateSiteContent(draftContent);
-    updateHeroSlides(draftSlides);
-    updateStats(draftStats);
+  const handleSave = async () => {
+    if (!await publishChanges({ siteContent: draftContent, heroSlides: draftSlides, stats: draftStats })) return;
     setIsDirty(false);
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 2500);

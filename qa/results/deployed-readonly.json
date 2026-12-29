@@ -1,0 +1,31 @@
+{
+  "base": "https://stay-nest-psi-navy.vercel.app",
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/api/ready",
+      "status": 404,
+      "contentType": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/api/bootstrap",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "initialized": true,
+      "privateCollectionsPresent": [
+        "users",
+        "reservations"
+      ],
+      "secretSettingsPresent": []
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import { NivasaLoginPage } from "./pages/NivasaLoginPage";
 import { NivasaRoomDetailPage } from "./pages/NivasaRoomDetailPage";
 import { NivasaStaysPage } from "./pages/NivasaStaysPage";
 import { NivasaThankYouPage } from "./pages/NivasaThankYouPage";
+import { NotFoundPage } from './pages/NotFoundPage';
 import { AdminDashboardPage } from "./pages/admin/AdminDashboardPage";
 import { AdminGuestsPage } from "./pages/admin/AdminGuestsPage";
 import { AdminReportsPage } from "./pages/admin/AdminReportsPage";
@@ -26,7 +27,7 @@ import { DormstelStoreProvider, useDormstelStore } from "./store/dormstelStore";
 
 function AppRoutes() {
   const { pathname } = useRouter();
-  const { adminUser } = useDormstelStore();
+  const { adminUser, state, sessionLoading } = useDormstelStore();
   const normalized = pathname.replace(/\/+$/, "") || "/";
 
   const isAdminRoute =
@@ -55,7 +56,9 @@ function AppRoutes() {
     document.title = titles[normalized] || "Nivasa";
   }, [normalized, isAdminRoute]);
 
+  if (sessionLoading && isAdminRoute) return <div role="status" style={{ padding: 40 }}>Checking your workspace session…</div>;
   if (normalized === "/sign-in") return <SignInPage />;
+  if (isAdminRoute && adminUser?.requiresPasswordChange) return <AdminSettingsPage />;
   if (
     normalized === "/admin" ||
     normalized.startsWith("/admin/") ||
@@ -112,10 +115,10 @@ function AppRoutes() {
     return <NivasaAboutPage />;
   }
   if (normalized === "/login" || normalized === "/guest-login") {
-    return <NivasaLoginPage initialMode="login" />;
+    return <NivasaLoginPage key={`${normalized}-${state.currentUser?.email || 'guest'}`} initialMode="login" />;
   }
   if (normalized === "/register") {
-    return <NivasaLoginPage initialMode="register" />;
+    return <NivasaLoginPage key={`${normalized}-${state.currentUser?.email || 'guest'}`} initialMode="register" />;
   }
   if (normalized === "/bookings" || normalized === "/my-bookings") {
     return <NivasaBookingsPage />;
@@ -124,7 +127,8 @@ function AppRoutes() {
     return <NivasaHotelDetailPage />;
   }
   if (normalized.startsWith("/hotels/")) {
-    return <NivasaHotelDetailPage slug={normalized.replace("/hotels/", "")} />;
+    const slug = normalized.replace('/hotels/', '');
+    return state.hotels.some(h => h.slug === slug) ? <NivasaHotelDetailPage key={slug} slug={slug} /> : <NotFoundPage />;
   }
   if (normalized === "/room-detail-premium-dorms.html") {
     return <NivasaRoomDetailPage slug="premium-dorms" />;
@@ -136,13 +140,14 @@ function AppRoutes() {
     return <NivasaRoomDetailPage slug="deluxe-room" />;
   }
   if (normalized.startsWith("/rooms/")) {
-    return <NivasaRoomDetailPage slug={normalized.replace("/rooms/", "")} />;
+    const slug = normalized.replace('/rooms/', '');
+    return state.rooms.some(r => r.slug === slug) ? <NivasaRoomDetailPage key={slug} slug={slug} /> : <NotFoundPage />;
   }
   if (normalized === "/thank-you" || normalized === "/thankyou.html") {
     return <NivasaThankYouPage />;
   }
 
-  return <NivasaHomePage />;
+  return <NotFoundPage />;
 }
 
 export function App() {

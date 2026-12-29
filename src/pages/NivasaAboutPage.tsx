@@ -15,7 +15,7 @@ export function NivasaAboutPage() {
             margin: "0 auto",
             padding: "0 40px",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
             gap: "48px",
             alignItems: "center",
           }}
@@ -33,7 +33,7 @@ export function NivasaAboutPage() {
             <p style={{ color: "var(--sn-muted)", marginTop: 18, fontSize: "15px", lineHeight: 1.75 }}>
               {state.siteContent.aboutDescription}
             </p>
-            <div className="d-flex gap-3 mt-4">
+            <div className="d-flex flex-wrap gap-3 mt-4">
               <Link to="/stays" className="sn-btn-primary">
                 Explore Stays
               </Link>

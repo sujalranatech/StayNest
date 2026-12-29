@@ -42,6 +42,8 @@ export async function connectToDatabase() {
       .connect(uri, {
         dbName: process.env.MONGODB_DB || "staynest",
         bufferCommands: false,
+        serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
       })
       .then((m) => m);
   }

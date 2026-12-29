@@ -8,7 +8,13 @@
     "server": "node server/index.js",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:api": "node --test qa/api-readiness.test.mjs",
+    "test:mongo": "node qa/mongo-integration.mjs",
+    "qa:server": "node qa/browser-server.mjs",
+    "qa:dev": "vite --config qa/vite.config.ts",
+    "test:admin": "node qa/admin-render.mjs",
+    "test:readiness": "node qa/live-readiness.mjs"
   },
   "dependencies": {
     "cors": "^2.8.6",

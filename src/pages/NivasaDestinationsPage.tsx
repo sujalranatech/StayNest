@@ -15,7 +15,7 @@ export function NivasaDestinationsPage() {
             margin: "0 auto",
             padding: "0 40px",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
             gap: "40px",
             alignItems: "center",
           }}
@@ -32,13 +32,16 @@ export function NivasaDestinationsPage() {
               From serene lakeside retreats and historic palaces to vibrant cultural landmarks near{" "}
               {state.settings.propertyName}.
             </p>
-            <Link to="/stays" className="sn-btn-primary mt-3">
-              Browse Nearby Stays →
+            <Link to="/hotels" className="sn-btn-primary mt-3">
+              Browse Nearby Hotels →
             </Link>
           </div>
 
           <div className="sn-stay-img-wrap" style={{ aspectRatio: "16 / 10" }}>
-            <img src="/assets/staynest/ask-staynest-bg.png" alt="Nivasa Destinations" />
+            <img
+              src={state.hotels[0]?.cardImage || "/assets/images/attractions/lakshmi-vilas-palace.webp"}
+              alt={state.hotels[0]?.name || "Nivasa Destinations"}
+            />
           </div>
         </div>
       </section>
@@ -49,7 +52,7 @@ export function NivasaDestinationsPage() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))",
               gap: "28px",
             }}
           >
@@ -66,7 +69,7 @@ export function NivasaDestinationsPage() {
                 <div className="sn-stay-img-wrap" style={{ borderRadius: 0 }}>
                   <img src={att.image} alt={att.name} />
                 </div>
-                <div className="p-4 d-flex justify-content-between align-items-center">
+                <div className="p-4 d-flex flex-wrap gap-3 justify-content-between align-items-center">
                   <div>
                     <h2 className="sn-display" style={{ fontSize: "1.5rem", margin: 0 }}>
                       {att.name}
@@ -75,11 +78,59 @@ export function NivasaDestinationsPage() {
                       Curated Destination
                     </span>
                   </div>
-                  <Link to="/rooms" className="sn-btn-outline" style={{ padding: "6px 14px", fontSize: "0.8rem" }}>
+                  <Link to="/hotels" className="sn-btn-outline" style={{ padding: "6px 14px", fontSize: "0.8rem" }}>
                     Stay Nearby
                   </Link>
                 </div>
               </div>
+            ))}
+          </div>
+
+          {/* Hotels Near These Destinations */}
+          <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-5 pt-4 mb-4">
+            <div>
+              <p className="sn-eyebrow">Our Hotels</p>
+              <h2 className="sn-display" style={{ fontSize: "clamp(1.8rem, 3vw, 2.5rem)", margin: 0 }}>
+                Hotels near these destinations
+              </h2>
+            </div>
+            <Link to="/hotels" className="sn-btn-outline">
+              All Hotels ({state.hotels.length}) →
+            </Link>
+          </div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))",
+              gap: "28px",
+            }}
+          >
+            {state.hotels.map((hotel) => (
+              <Link
+                key={hotel.slug}
+                to={`/hotels/${hotel.slug}`}
+                className="text-decoration-none"
+                style={{
+                  borderRadius: "24px",
+                  overflow: "hidden",
+                  background: "#ffffff",
+                  border: "1px solid var(--sn-border)",
+                  color: "inherit",
+                  display: "block",
+                }}
+              >
+                <div className="sn-stay-img-wrap" style={{ borderRadius: 0 }}>
+                  <img src={hotel.cardImage} alt={hotel.name} />
+                </div>
+                <div className="p-4">
+                  <h3 className="sn-display" style={{ fontSize: "1.4rem", margin: 0 }}>
+                    {hotel.name}
+                  </h3>
+                  <span style={{ fontSize: "0.8rem", color: "var(--sn-muted)" }}>
+                    {hotel.shortLocation}
+                  </span>
+                </div>
+              </Link>
             ))}
           </div>
         </div>

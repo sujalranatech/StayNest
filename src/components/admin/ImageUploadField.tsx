@@ -52,20 +52,25 @@ export function ImageUploadField({
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string>("");
   const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setError("");
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError("Choose a PNG, JPEG, or WebP image under 5 MB.");
+      e.target.value = "";
+      return;
+    }
     setUploading(true);
     try {
       const dataUrl = await readAndResizeImage(file);
+      const uploaded = await stayNestApi.uploadImage(dataUrl);
+      onChange(uploaded.url);
       setFileName(file.name);
-      try {
-        const uploaded = await stayNestApi.uploadImage(dataUrl);
-        onChange(uploaded.ok && uploaded.url ? uploaded.url : dataUrl);
-      } catch {
-        onChange(dataUrl);
-      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Image upload failed. Please retry.");
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -118,7 +123,7 @@ export function ImageUploadField({
           <input
             ref={inputRef}
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
             onChange={handleFileChange}
             style={{ display: "none" }}
           />
@@ -150,6 +155,7 @@ export function ImageUploadField({
           </span>
         </div>
       </div>
+      {error && <p role="alert" style={{ color: "#b42318", fontSize: "0.8rem", marginTop: 8 }}>{error}</p>}
     </div>
   );
 }

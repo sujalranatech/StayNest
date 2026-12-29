@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 const appStateSchema = new mongoose.Schema(
   {
     _id: { type: String, default: "staynest_main" },
+    revision: { type: Number, default: 0 },
     hotels: { type: mongoose.Schema.Types.Mixed, default: [] },
     rooms: { type: mongoose.Schema.Types.Mixed, default: [] },
     heroSlides: { type: mongoose.Schema.Types.Mixed, default: [] },

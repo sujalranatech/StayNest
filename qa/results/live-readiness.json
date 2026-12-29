@@ -1,0 +1,44 @@
+{
+  "base": "http://127.0.0.1:5000",
+  "results": [
+    {
+      "name": "API/database health",
+      "result": "PASS"
+    },
+    {
+      "name": "Deployment readiness including admin password policy and inventory",
+      "result": "FAIL",
+      "detail": "Complete the administrator password setup in Settings.\n\n503 !== 200\n"
+    },
+    {
+      "name": "Configured admin signs in with protected cookie and no JSON token",
+      "result": "PASS"
+    },
+    {
+      "name": "Anonymous CMS writes and reservation updates are rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "Public catalog is initialized and excludes private collections and secrets",
+      "result": "PASS"
+    },
+    {
+      "name": "Approved payment mode is explicit and cannot fake online success",
+      "result": "PASS"
+    },
+    {
+      "name": "Invalid availability dates are rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "Cross-origin writes are rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "Logout clears the admin session",
+      "result": "PASS"
+    }
+  ],
+  "passed": 8,
+  "failed": 1
+}

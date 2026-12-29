@@ -1,4 +1,12 @@
 /* StayNest — Quiet luxury design system */
+.sn-payment-backdrop {
+  position: fixed; inset: 0; z-index: 2000; background: rgba(15, 23, 42, .65);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.sn-payment-dialog {
+  max-width: 560px; width: 100%; max-height: 90dvh; overflow-y: auto; background: #fdfaf6;
+  color: #111a13; padding: 32px; border-radius: 20px; box-shadow: 0 24px 64px #0004;
+}
 .sn-page {
   --sn-bg: #fdfaf6;
   --sn-surface: #f4ede0;
@@ -220,6 +228,7 @@
 
 .sn-ask-box input {
   flex: 1;
+  min-width: 0;
   border: 0;
   outline: none;
   background: transparent;
@@ -268,7 +277,13 @@
 
 @media (max-width: 960px) {
   .sn-curated-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .sn-curated-grid > * {
+    min-width: 0;
+  }
+  .sn-curated-grid input {
+    min-width: 0;
   }
   .sn-footer-grid {
     grid-template-columns: 1fr 1fr !important;
@@ -294,6 +309,35 @@
 }
 
 @media (max-width: 600px) {
+  .sn-auth-visual {
+    height: 220px !important;
+    position: relative !important;
+    top: auto !important;
+  }
+  .sn-auth-visual > div {
+    padding: 20px !important;
+  }
+  .sn-auth-visual h2 {
+    font-size: 1.7rem !important;
+  }
+  .sn-auth-visual p:last-child {
+    margin-bottom: 0;
+  }
+  .sn-auth-card {
+    padding: 24px !important;
+    position: static !important;
+  }
+  .sn-ask-box {
+    flex-wrap: wrap;
+  }
+  .sn-ask-box input {
+    flex-basis: 100%;
+    order: 1;
+    padding: 8px 0;
+  }
+  .sn-ask-box button {
+    margin-left: auto;
+  }
   .sn-whatsapp-concierge {
     position: static !important;
     width: max-content;
@@ -302,5 +346,33 @@
   }
   .sn-footer-grid {
     grid-template-columns: 1fr !important;
+  }
+}
+
+.sn-empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  border: 1px solid var(--sn-border);
+  border-radius: 24px;
+  background: #fff;
+}
+
+.sn-page :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--sn-primary);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-ken-burns {
+    animation: none;
+  }
+  .sn-stay-img-wrap img {
+    transition: none;
+  }
+}
+
+@media (max-width: 375px) {
+  .sn-booking-dates {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }

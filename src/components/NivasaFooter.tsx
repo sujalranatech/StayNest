@@ -72,6 +72,7 @@ export function NivasaFooter() {
           {/* Guest Services Column */}
           <div className="d-flex flex-column gap-2" style={{ fontSize: "0.88rem" }}>
             <strong style={{ color: "var(--sn-ink)", marginBottom: "4px" }}>Guest Services</strong>
+            {/* Login / Register commented out for now
             <Link to="/login" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
               Login
             </Link>
@@ -81,6 +82,7 @@ export function NivasaFooter() {
             <Link to="/bookings" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
               My Bookings
             </Link>
+            */}
             <a
               href={`mailto:${state.siteContent.email}`}
               style={{ color: "var(--sn-muted)", textDecoration: "none" }}

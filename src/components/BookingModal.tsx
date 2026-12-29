@@ -22,11 +22,12 @@ export function BookingModal({
   redirectOnSuccess = true,
 }: BookingModalProps) {
   const { navigate, pathname } = useRouter();
-  const { addBooking, markReservationPaid, deleteReservation, state } = useDormstelStore();
+  const { addBooking, markReservationPaid, state, checkout } = useDormstelStore();
   const { openPaymentGateway } = usePaymentGateway();
   const user = state.currentUser;
   const tomorrowIso = getTomorrowIso();
   const [dateError, setDateError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [overrideRoomName, setOverrideRoomName] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     first_name: user?.firstName || "",
@@ -99,7 +100,7 @@ export function BookingModal({
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validationError = validateBookingDates(formData.start_date, formData.end_date);
     if (validationError) {
@@ -107,7 +108,11 @@ export function BookingModal({
       return;
     }
     setDateError("");
-    const created = addBooking({
+    setSubmitting(true);
+    try {
+    const created = await addBooking({
+      adminBooking: !redirectOnSuccess,
+      expectedTotal: (() => { const net = activeRoom.price * ((Date.parse(formData.end_date) - Date.parse(formData.start_date)) / 86400000); return net + Math.round(net * 12) / 100; })(),
       hotelName: target.hotelName,
       roomName: activeRoom.name,
       roomPrice: activeRoom.priceFormatted,
@@ -138,9 +143,10 @@ export function BookingModal({
     setOverrideRoomName(null);
     onClose();
     if (redirectOnSuccess) {
-      const grandTotal = created.total + Math.round(created.total * 0.12);
+      const grandTotal = created.total;
       const roomQuery = encodeURIComponent(activeRoom.name);
       const refQuery = encodeURIComponent(created.ref);
+      if (checkout.mode === 'pay_at_property') { navigate(`/thank-you?ref=${refQuery}`); return; }
       openPaymentGateway({
         bookingRef: created.ref,
         roomName: activeRoom.name,
@@ -152,11 +158,10 @@ export function BookingModal({
           markReservationPaid(created.ref, methodLabel, paymentId);
           navigate(`/thank-you?room=${roomQuery}&ref=${refQuery}`);
         },
-        onDismiss: () => {
-          deleteReservation(created.ref);
-        },
       });
     }
+    } catch (error) { setDateError(error instanceof Error ? error.message : 'Reservation could not be saved.'); }
+    finally { setSubmitting(false); }
   };
 
   return (
@@ -362,7 +367,7 @@ export function BookingModal({
               <button type="button" className="btn btn-secondary" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn btn-primary text-white">
+              <button type="submit" disabled={submitting} className="btn btn-primary text-white">
                 {redirectOnSuccess ? "Proceed to Payment" : "Submit Booking"}
               </button>
             </div>

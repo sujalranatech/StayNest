@@ -23,7 +23,7 @@ export function AdminReportsPage() {
     const totalNights = activeReservations.reduce((acc, r) => acc + (r.nights || 1), 0);
     const totalRevenue = activeReservations.reduce((acc, r) => acc + (r.total || 0), 0);
     const paidRevenue = activeReservations
-      .filter((r) => r.paymentStatus === "Paid" || r.status === "Checked in" || r.status === "Checked out")
+      .filter((r) => r.paymentStatus === "Paid")
       .reduce((acc, r) => acc + (r.total || 0), 0);
 
     const occupiedUnits = state.roomUnits.filter((u) => u.status === "occupied").length;

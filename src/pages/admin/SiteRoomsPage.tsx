@@ -14,7 +14,7 @@ function slugify(val: string) {
 }
 
 export function SiteRoomsPage({ editSlug }: { editSlug?: string } = {}) {
-  const { state, updateRooms } = useDormstelStore();
+  const { state, publishChanges, updateRooms } = useDormstelStore();
   const [draftRoomsState, setDraftRooms] = useState<RoomData[] | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -103,8 +103,8 @@ export function SiteRoomsPage({ editSlug }: { editSlug?: string } = {}) {
     setShowAdd(false);
   };
 
-  const handleSave = () => {
-    updateRooms(draftRooms);
+  const handleSave = async () => {
+    if (!await publishChanges({ rooms: draftRooms })) return;
     setIsDirty(false);
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 2500);

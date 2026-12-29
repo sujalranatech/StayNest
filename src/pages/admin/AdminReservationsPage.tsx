@@ -4,7 +4,7 @@ import { BookingModal, type BookingTarget } from "../../components/BookingModal"
 import { type ReservationStatus, useDormstelStore } from "../../store/dormstelStore";
 
 export function AdminReservationsPage() {
-  const { state, updateReservationStatus } = useDormstelStore();
+  const { state, updateReservationStatus, collectPayment, retryRefund, recordCashRefund } = useDormstelStore();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [newBookingTarget, setNewBookingTarget] = useState<BookingTarget | null>(null);
@@ -173,7 +173,7 @@ export function AdminReservationsPage() {
                     </div>
                   </td>
                   <td>
-                    #{r.roomUnit} · {r.room}
+                    #{(r.roomUnits?.length ? r.roomUnits : [r.roomUnit]).join(', #')} · {r.room}
                   </td>
                   <td>{r.checkIn}</td>
                   <td>{r.nights}</td>
@@ -184,14 +184,18 @@ export function AdminReservationsPage() {
                         r.paymentStatus === "Paid" ? "lobby-pill--success" : "lobby-pill--warning"
                       }`}
                     >
-                      {r.paymentStatus === "Paid" ? `Paid` : "Unpaid"}
+                      {r.paymentStatus || "Unpaid"}
                     </span>
+                    {r.refundStatus && r.refundStatus !== 'None' && <div style={{ fontSize: '0.76rem', marginTop: 4 }}>Refund: {r.refundStatus}</div>}
                   </td>
                   <td>
                     <span className={`lobby-pill ${statusPill(r.status)}`}>{r.status}</span>
                   </td>
                   <td>
                     <div className="d-flex gap-1">
+                      {r.paymentStatus === 'Unpaid' && r.paymentMethod === 'Pay at property' && r.status !== 'Cancelled' && <button type="button" className="lobby-btn" onClick={() => { if (window.confirm(`Record ₹${r.total.toLocaleString('en-IN')} received in cash for ${r.ref}?`)) void collectPayment(r.ref); }}>Record cash payment</button>}
+                      {r.status === 'Cancelled' && r.refundStatus === 'Pending' && r.paymentMethod === 'Razorpay' && <button type="button" className="lobby-btn" onClick={() => { void retryRefund(r.ref); }}>Retry refund</button>}
+                      {r.status === 'Cancelled' && r.refundStatus === 'Pending' && r.paymentMethod === 'Cash at property' && <button type="button" className="lobby-btn" onClick={() => { if (window.confirm(`Confirm that the cash refund for ${r.ref} has been handed to the guest?`)) void recordCashRefund(r.ref, 'Cash refund handed to guest by front desk.'); }}>Record cash refund</button>}
                       {r.status === "Pending" && (
                         <button
                           type="button"

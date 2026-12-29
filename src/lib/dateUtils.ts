@@ -6,10 +6,14 @@ export function formatLocalIso(date: Date): string {
 }
 
 export function getTomorrowIso(): string {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() + 1);
-  return formatLocalIso(d);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return addDaysToIso(today, 1);
+}
+
+export function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 export function addDaysToIso(isoDate: string, days: number): string {
@@ -29,6 +33,8 @@ export function validateBookingDates(startDate: string, endDate: string): string
   if (!startDate || !endDate) {
     return "Please select both check-in and check-out dates.";
   }
+  if (!isValidIsoDate(startDate) || !isValidIsoDate(endDate)) return 'Select valid stay dates.';
+  if ((Date.parse(endDate) - Date.parse(startDate)) / 86400000 > 90) return 'A stay can be at most 90 nights.';
   if (startDate < tomorrow) {
     return "Check-in date must be tomorrow or later (past dates and today cannot be booked).";
   }

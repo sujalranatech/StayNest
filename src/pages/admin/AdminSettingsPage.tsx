@@ -1,17 +1,24 @@
-import { useState } from "react";
 import { AdminLayout } from "../../components/admin/AdminLayout";
 import { useDormstelStore } from "../../store/dormstelStore";
+import { useState } from 'react';
+import { stayNestApi } from '../../lib/api';
 
 export function AdminSettingsPage() {
-  const { state, updateSettings, resetDemoData } = useDormstelStore();
-  const [savedMsg, setSavedMsg] = useState(false);
-
+  const { state, updateSettings, integrations, adminUser, refreshData } = useDormstelStore();
   const s = state.settings;
-
-  const notifySaved = () => {
-    setSavedMsg(true);
-    window.setTimeout(() => setSavedMsg(false), 2000);
-  };
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  if (adminUser?.requiresPasswordChange) return <AdminLayout title="Secure your workspace" current="settings">
+    <form className="lobby-card" style={{ maxWidth: 560 }} onSubmit={async event => { event.preventDefault(); setChangingPassword(true); setPasswordError(''); try { await stayNestApi.changeAdminPassword(currentPassword, newPassword); setCurrentPassword(''); setNewPassword(''); await refreshData(); } catch (error) { setPasswordError(error instanceof Error ? error.message : 'Password update failed.'); } finally { setChangingPassword(false); } }}>
+      <h1 className="lobby-card__title">Set a secure admin password</h1><p>Before making changes, replace the previous workspace password with a new password of at least 12 characters. Other admin sessions will be signed out.</p>
+      {passwordError && <p role="alert">{passwordError}</p>}
+      <label htmlFor="admin-current-password">Current password</label><input id="admin-current-password" className="lobby-input mb-3" type="password" autoComplete="current-password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} required maxLength={128} />
+      <label htmlFor="admin-new-password">New password</label><input id="admin-new-password" className="lobby-input mb-3" type="password" autoComplete="new-password" value={newPassword} onChange={event => setNewPassword(event.target.value)} required minLength={12} maxLength={128} />
+      <button type="submit" className="lobby-btn lobby-btn--primary" disabled={changingPassword}>{changingPassword ? 'Updating…' : 'Update admin password'}</button>
+    </form>
+  </AdminLayout>;
 
   return (
     <AdminLayout title="Settings" current="settings">
@@ -23,19 +30,6 @@ export function AdminSettingsPage() {
           <p style={{ fontSize: "0.86rem", color: "var(--c-text-3)", margin: "4px 0 0" }}>
             Manage your profile, property details, notifications and workspace data.
           </p>
-        </div>
-        <div className="d-flex gap-2 align-items-center">
-          {savedMsg && <span className="lobby-pill lobby-pill--success">Saved</span>}
-          <button
-            type="button"
-            className="lobby-btn"
-            onClick={() => {
-              resetDemoData();
-              notifySaved();
-            }}
-          >
-            Reset Demo Data
-          </button>
         </div>
       </div>
 
@@ -54,7 +48,6 @@ export function AdminSettingsPage() {
                 value={s.profileName}
                 onChange={(e) => {
                   updateSettings({ profileName: e.target.value });
-                  notifySaved();
                 }}
               />
             </div>
@@ -68,7 +61,6 @@ export function AdminSettingsPage() {
                 value={s.profileEmail}
                 onChange={(e) => {
                   updateSettings({ profileEmail: e.target.value });
-                  notifySaved();
                 }}
               />
             </div>
@@ -82,7 +74,6 @@ export function AdminSettingsPage() {
                 value={s.profileRole}
                 onChange={(e) => {
                   updateSettings({ profileRole: e.target.value });
-                  notifySaved();
                 }}
               />
             </div>
@@ -103,7 +94,6 @@ export function AdminSettingsPage() {
                 value={s.propertyName}
                 onChange={(e) => {
                   updateSettings({ propertyName: e.target.value });
-                  notifySaved();
                 }}
               />
             </div>
@@ -117,8 +107,7 @@ export function AdminSettingsPage() {
                   value={s.checkInTime}
                   onChange={(e) => {
                     updateSettings({ checkInTime: e.target.value });
-                    notifySaved();
-                  }}
+                    }}
                 >
                   <option value="12">12:00</option>
                   <option value="14">14:00</option>
@@ -134,8 +123,7 @@ export function AdminSettingsPage() {
                   value={s.checkOutTime}
                   onChange={(e) => {
                     updateSettings({ checkOutTime: e.target.value });
-                    notifySaved();
-                  }}
+                    }}
                 >
                   <option value="10">10:00</option>
                   <option value="11">11:00</option>
@@ -194,7 +182,6 @@ export function AdminSettingsPage() {
                 checked={s[item.key]}
                 onChange={(e) => {
                   updateSettings({ [item.key]: e.target.checked });
-                  notifySaved();
                 }}
                 style={{ width: 18, height: 18, accentColor: "var(--app-accent)" }}
               />
@@ -203,60 +190,13 @@ export function AdminSettingsPage() {
         </div>
       </div>
 
-      {/* Razorpay Test Credentials */}
       <div className="lobby-card">
-        <h2 className="lobby-card__title">Razorpay Payment Gateway (Test Mode)</h2>
-        <div className="lobby-card__sub">
-          By default, Nivasa uses the built-in Razorpay Test Sandbox (Card, UPI, NetBanking &amp;
-          Wallets — no mobile number needed). Enable external Razorpay Checkout below if you have
-          your own <code>rzp_test_...</code> key.
-        </div>
-        <div className="mb-3">
-          <label className="d-flex align-items-center gap-2" style={{ fontSize: "0.85rem", cursor: "pointer" }}>
-            <input
-              type="checkbox"
-              checked={Boolean(s.useExternalRazorpay)}
-              onChange={(e) => {
-                updateSettings({ useExternalRazorpay: e.target.checked });
-                notifySaved();
-              }}
-              style={{ width: 17, height: 17, accentColor: "var(--app-accent)" }}
-            />
-            <span>Use external Razorpay Checkout popup instead of built-in Test Sandbox</span>
-          </label>
-        </div>
-        <div className="row g-3">
-          <div className="col-12 col-md-6">
-            <label style={{ fontSize: "0.78rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
-              Razorpay Test Key ID
-            </label>
-            <input
-              type="text"
-              className="lobby-input"
-              placeholder="rzp_test_..."
-              value={s.razorpayKeyId || ""}
-              onChange={(e) => {
-                updateSettings({ razorpayKeyId: e.target.value });
-                notifySaved();
-              }}
-            />
-          </div>
-          <div className="col-12 col-md-6">
-            <label style={{ fontSize: "0.78rem", fontWeight: 600, display: "block", marginBottom: 4 }}>
-              Razorpay Test Key Secret
-            </label>
-            <input
-              type="password"
-              className="lobby-input"
-              placeholder="Test key secret"
-              value={s.razorpayKeySecret || ""}
-              onChange={(e) => {
-                updateSettings({ razorpayKeySecret: e.target.value });
-                notifySaved();
-              }}
-            />
-          </div>
-        </div>
+        <h2 className="lobby-card__title">Booking and email services</h2>
+        <p>Reservation payment: <strong>{integrations?.paymentMode === 'pay_at_property' ? 'Pay at the property' : integrations?.paymentMode === 'razorpay' ? 'Razorpay online checkout' : 'Unavailable'}</strong></p>
+        <p>Confirmation email: <strong>{integrations?.emailEnabled ? 'Enabled' : 'Not enabled'}</strong>. Guests can always view confirmed reservations in My Bookings.</p>
+        <p>Payment credentials are managed in the server environment and are never stored in this panel.</p>
+        {!integrations?.emailEnabled && <p>Resend offers a free email tier. Connect an account and verify a sending domain before enabling confirmation emails. <a href="https://resend.com/docs/dashboard/domains/introduction" target="_blank" rel="noreferrer">Sender setup guide</a></p>}
+        {integrations?.blockers.map(message => <p key={message} role="alert">{message}</p>)}
       </div>
     </AdminLayout>
   );

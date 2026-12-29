@@ -126,7 +126,7 @@ export function NivasaStaysPage({ mode = "stays" }: { mode?: "stays" | "rooms" }
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 340px), 1fr))",
                 gap: "32px",
               }}
             >
@@ -183,7 +183,7 @@ export function NivasaStaysPage({ mode = "stays" }: { mode?: "stays" | "rooms" }
                         </span>
                       ))}
                     </div>
-                    <div className="d-flex gap-2">
+                    <div className="d-flex flex-wrap gap-2">
                       <button
                         type="button"
                         className="sn-btn-primary"

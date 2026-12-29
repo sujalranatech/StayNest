@@ -53,6 +53,7 @@ export function SignInPage() {
         <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
           {errorMsg && (
             <div
+              role="alert"
               style={{
                 background: "#fef2f2",
                 color: "#b91c1c",
@@ -66,10 +67,12 @@ export function SignInPage() {
             </div>
           )}
           <div>
-            <label style={{ fontSize: "0.8rem", fontWeight: 600, display: "block", marginBottom: 5 }}>
+            <label htmlFor="admin-email" style={{ fontSize: "0.8rem", fontWeight: 600, display: "block", marginBottom: 5 }}>
               Work email
             </label>
             <input
+              id="admin-email"
+              autoComplete="username"
               type="email"
               className="lobby-input"
               placeholder="admin@nivasa.com"
@@ -79,10 +82,12 @@ export function SignInPage() {
             />
           </div>
           <div>
-            <label style={{ fontSize: "0.8rem", fontWeight: 600, display: "block", marginBottom: 5 }}>
+            <label htmlFor="admin-password" style={{ fontSize: "0.8rem", fontWeight: 600, display: "block", marginBottom: 5 }}>
               Password
             </label>
             <input
+              id="admin-password"
+              autoComplete="current-password"
               type="password"
               className="lobby-input"
               placeholder="Enter admin password"

@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { usePaymentGateway } from "../components/RazorpaySandboxModal";
 import { NivasaLayout } from "../components/NivasaLayout";
 import { stayNestApi } from "../lib/api";
-import { addDaysToIso, getTomorrowIso, validateBookingDates } from "../lib/dateUtils";
+import { addDaysToIso, getTomorrowIso, isValidIsoDate, validateBookingDates } from "../lib/dateUtils";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
 export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
-  const { state, addBooking, markReservationPaid, deleteReservation } = useDormstelStore();
-  const { openPaymentGateway } = usePaymentGateway();
+  const { state, initialized } = useDormstelStore();
   const { search, navigate } = useRouter();
   const user = state.currentUser;
 
@@ -26,39 +24,41 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
   const params = new URLSearchParams(search);
   const [checkIn, setCheckIn] = useState(() => {
     const raw = params.get("checkIn");
-    return raw && raw >= tomorrowIso ? raw : tomorrowIso;
+    return raw && isValidIsoDate(raw) && raw >= tomorrowIso ? raw : tomorrowIso;
   });
   const [checkOut, setCheckOut] = useState(() => {
     const rawIn = params.get("checkIn");
-    const safeIn = rawIn && rawIn >= tomorrowIso ? rawIn : tomorrowIso;
+    const safeIn = rawIn && isValidIsoDate(rawIn) && rawIn >= tomorrowIso ? rawIn : tomorrowIso;
     const rawOut = params.get("checkOut");
-    return rawOut && rawOut > safeIn ? rawOut : addDaysToIso(safeIn, 2);
+    return rawOut && isValidIsoDate(rawOut) && rawOut > safeIn ? rawOut : addDaysToIso(safeIn, 2);
   });
   const [dateError, setDateError] = useState("");
   const [roomsCount, setRoomsCount] = useState(() =>
-    Math.max(1, Number(params.get("rooms")) || 1)
+    Math.min(4, Math.max(1, Math.floor(Number(params.get("rooms")) || 1)))
   );
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(params.get("suite"));
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
-  const [promoInput, setPromoInput] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
-  const [promoMessage, setPromoMessage] = useState("");
-  const [bookedByRoom, setBookedByRoom] = useState<Record<string, number>>({});
-
+  const [inquiryName, setInquiryName] = useState(user ? `${user.firstName} ${user.lastName}`.trim() : "");
+  const [inquiryEmail, setInquiryEmail] = useState(user?.email || "");
+  const [inquiryPhone, setInquiryPhone] = useState(user?.phone || "");
+  const [inquiryNote, setInquiryNote] = useState("");
+  const [appliedCoupon] = useState<string | null>(params.get("promo"));
+  const [availability, setAvailability] = useState<Record<string, number> | null>(null);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   useEffect(() => {
-    if (!checkIn || !checkOut || checkOut <= checkIn) return;
     let cancelled = false;
-    stayNestApi
-      .checkAvailability(checkIn, checkOut)
-      .then((res) => {
-        if (!cancelled && res.ok && res.bookedByRoom) {
-          setBookedByRoom(res.bookedByRoom);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
+    const validation = validateBookingDates(checkIn, checkOut);
+    const load = async () => {
+      setAvailability(null); setAvailabilityError("");
+      if (validation) { setAvailabilityError(validation); return; }
+      try {
+        const result = await stayNestApi.checkAvailability(checkIn, checkOut);
+        if (!cancelled) setAvailability(result.availableByRoom);
+      } catch (error) { if (!cancelled) setAvailabilityError(error instanceof Error ? error.message : 'Availability could not be checked.'); }
     };
+    void load();
+    return () => { cancelled = true; };
   }, [checkIn, checkOut]);
 
   const activeRoom =
@@ -80,70 +80,64 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
   const activeCouponObj = (state.coupons || []).find(
     (c) => c.active && c.code.toUpperCase() === (appliedCoupon || "").toUpperCase() && nights >= c.minNights
   );
-  const discountAmount = activeCouponObj ? Math.round((subtotal * activeCouponObj.discountPct) / 100) : 0;
+  const discountAmount = activeCouponObj ? Math.round(subtotal * activeCouponObj.discountPct) / 100 : 0;
   const discountedSubtotal = Math.max(0, subtotal - discountAmount);
-  const taxes = Math.round(discountedSubtotal * 0.12);
-  const grandTotal = discountedSubtotal + taxes;
+  void discountedSubtotal;
 
-  const activeTotalUnits = activeRoom
-    ? state.roomUnits.filter((u) => u.slug === activeRoom.slug && u.status !== "ooo").length || 2
-    : 2;
-  const activeBookedCount = activeRoom ? bookedByRoom[activeRoom.name] || 0 : 0;
-  const availableUnitsCount = Math.max(0, activeTotalUnits - activeBookedCount);
+  const availableUnitsCount = activeRoom ? availability?.[activeRoom.slug] || 0 : 0;
 
   const hotelReviews = useMemo(
     () => (state.reviews || []).filter((r) => r.approved && r.hotelSlug === hotel.slug),
     [state.reviews, hotel.slug]
   );
 
-  const handleReserveNow = () => {
-    if (!activeRoom) return;
-    const err = validateBookingDates(checkIn, checkOut);
-    if (err) {
-      setDateError(err);
-      return;
-    }
-    setDateError("");
-    if (!user) {
-      const targetUrl = `/hotels/${hotel.slug}?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}&rooms=${roomsCount}`;
-      navigate(`/login?reason=booking&redirect=${encodeURIComponent(targetUrl)}`);
+  const handleReserveNow = async () => {
+    if (!activeRoom || submitting) return;
+    const error = validateBookingDates(checkIn, checkOut);
+    if (error) { setDateError(error); return; }
+    if (!initialized) { setDateError('Reservations are temporarily unavailable.'); return; }
+    if (roomsCount > availableUnitsCount) { setDateError('Choose fewer rooms or different dates.'); return; }
+
+    const trimmedName = inquiryName.trim();
+    const trimmedEmail = inquiryEmail.trim();
+    const trimmedPhone = inquiryPhone.trim();
+    if (!trimmedName || !trimmedEmail || !trimmedPhone) {
+      setDateError('Please enter your name, email, and phone number to send an inquiry.');
       return;
     }
 
-    const created = addBooking({
-      hotelName: hotel.name,
-      roomName: activeRoom.name,
-      roomPrice: activeRoom.priceFormatted,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      email: user.email,
-      phone: user.phone,
-      gender: user.gender,
-      emergencyContact: user.emergencyContact,
-      startDate: checkIn,
-      endDate: checkOut,
-      roomsCount,
-      discountCode: activeCouponObj?.code || "",
-      discountAmount,
-      remark: `${roomsCount} room(s) booked via ${hotel.name}${activeCouponObj ? ` · Promo ${activeCouponObj.code}` : ""}`,
-    });
-    const roomQuery = encodeURIComponent(activeRoom.name);
-    const refQuery = encodeURIComponent(created.ref);
-    openPaymentGateway({
-      bookingRef: created.ref,
-      roomName: activeRoom.name,
-      amountInInr: grandTotal,
-      guestName: created.guest.name,
-      guestEmail: user.email,
-      guestPhone: user.phone,
-      onSuccess: (methodLabel, paymentId) => {
-        markReservationPaid(created.ref, methodLabel, paymentId);
-        navigate(`/thank-you?room=${roomQuery}&ref=${refQuery}`);
-      },
-      onDismiss: () => {
-        deleteReservation(created.ref);
-      },
-    });
+    setDateError('');
+    /* Login gate & payment checkout commented out for inquiry-only flow
+    if (!user) {
+      const target = `/hotels/${hotel.slug}?checkIn=${checkIn}&checkOut=${checkOut}&rooms=${roomsCount}&suite=${encodeURIComponent(activeRoom.slug)}&promo=${encodeURIComponent(activeCouponObj?.code || '')}`;
+      navigate(`/login?reason=booking&redirect=${encodeURIComponent(target)}`); return;
+    }
+    */
+    const [firstName, ...rest] = trimmedName.split(/\s+/);
+    const lastName = rest.join(' ') || 'Guest';
+    setSubmitting(true);
+    try {
+      const requestKey = `inq_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      const { reservation: created } = await stayNestApi.createInquiry(
+        {
+          hotelName: hotel.name,
+          roomName: activeRoom.name,
+          firstName: firstName || trimmedName,
+          lastName,
+          email: trimmedEmail,
+          phone: trimmedPhone,
+          gender: user?.gender || 'Other',
+          startDate: checkIn,
+          endDate: checkOut,
+          roomsCount,
+          remark: inquiryNote.trim() || `Room inquiry for ${activeRoom.name}`,
+        },
+        requestKey
+      );
+      const target = `/thank-you?ref=${encodeURIComponent(created.ref)}&room=${encodeURIComponent(activeRoom.name)}&checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}`;
+      navigate(target);
+    } catch (failure) { setDateError(failure instanceof Error ? failure.message : 'Your inquiry could not be submitted.'); }
+    finally { setSubmitting(false); }
   };
 
   return (
@@ -240,7 +234,7 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
                 <div
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
                     gap: "18px",
                   }}
                 >
@@ -311,7 +305,7 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
                               <li key={am}>• {am}</li>
                             ))}
                           </ul>
-                          <div className="mt-auto d-flex justify-content-between align-items-end gap-2 pt-2">
+                          <div className="mt-auto d-flex flex-wrap justify-content-between align-items-end gap-2 pt-2">
                             <div>
                               <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--sn-ink)" }}>
                                 ₹{r.price.toLocaleString("en-IN")}
@@ -418,10 +412,10 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
               </div>
 
               <div
-                className="mt-3"
+                className="sn-booking-dates mt-3"
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
+                  gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
                   gap: "8px",
                   border: "1px solid var(--sn-border)",
                   borderRadius: "14px",
@@ -506,13 +500,67 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
                     fontWeight: 600,
                   }}
                 >
-                  {availableUnitsCount > 0
+                  {!availability && !availabilityError ? 'Checking availability…' : availableUnitsCount > 0
                     ? `${availableUnitsCount} suite${availableUnitsCount === 1 ? "" : "s"} available for selected dates`
                     : "Fully booked for selected dates — try different dates"}
                 </div>
               )}
 
               {/* Promo Code */}
+              {/* Room Inquiry Form */}
+              <div className="d-flex flex-column gap-2 mt-3">
+                <input
+                  type="text"
+                  placeholder="Your Full Name *"
+                  value={inquiryName}
+                  onChange={(e) => setInquiryName(e.target.value)}
+                  style={{
+                    border: "1px solid var(--sn-border)",
+                    borderRadius: "12px",
+                    padding: "9px 12px",
+                    fontSize: "0.84rem",
+                  }}
+                />
+                <input
+                  type="email"
+                  placeholder="Email Address *"
+                  value={inquiryEmail}
+                  onChange={(e) => setInquiryEmail(e.target.value)}
+                  style={{
+                    border: "1px solid var(--sn-border)",
+                    borderRadius: "12px",
+                    padding: "9px 12px",
+                    fontSize: "0.84rem",
+                  }}
+                />
+                <input
+                  type="tel"
+                  placeholder="Phone / WhatsApp Number *"
+                  value={inquiryPhone}
+                  onChange={(e) => setInquiryPhone(e.target.value)}
+                  style={{
+                    border: "1px solid var(--sn-border)",
+                    borderRadius: "12px",
+                    padding: "9px 12px",
+                    fontSize: "0.84rem",
+                  }}
+                />
+                <textarea
+                  rows={2}
+                  placeholder="Special requests or questions (optional)"
+                  value={inquiryNote}
+                  onChange={(e) => setInquiryNote(e.target.value)}
+                  style={{
+                    border: "1px solid var(--sn-border)",
+                    borderRadius: "12px",
+                    padding: "9px 12px",
+                    fontSize: "0.84rem",
+                    resize: "vertical",
+                  }}
+                />
+              </div>
+
+              {/* Payment & promo info commented out for now
               <div className="mt-2">
                 <div className="d-flex gap-2">
                   <input
@@ -612,10 +660,11 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
                   </div>
                 </div>
               )}
+              */}
 
-              {dateError && (
+              {(dateError || availabilityError) && (
                 <div className="alert alert-danger py-2 px-3 small mt-3 mb-0" role="alert">
-                  {dateError}
+                  {dateError || availabilityError}
                 </div>
               )}
 
@@ -623,14 +672,14 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
                 type="button"
                 className="sn-btn-primary mt-4"
                 style={{ width: "100%", padding: "13px 20px", fontSize: "0.92rem" }}
-                disabled={!activeRoom}
+                disabled={!activeRoom || submitting || !initialized || !availability || roomsCount > availableUnitsCount}
                 onClick={handleReserveNow}
               >
-                {user ? "Reserve now →" : "Login to Reserve →"}
+                {submitting ? 'Sending Inquiry…' : !availability && !availabilityError ? 'Checking availability…' : 'Send Room Inquiry →'}
               </button>
 
               <p style={{ fontSize: "0.75rem", color: "var(--sn-muted)", marginTop: 12, marginBottom: 0 }}>
-                ✓ Free cancellation up to 48h before check-in
+                No online payment required now. Our concierge will respond to your room inquiry shortly.
               </p>
             </aside>
           </div>

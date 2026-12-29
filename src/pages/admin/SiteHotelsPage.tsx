@@ -14,7 +14,7 @@ function slugify(val: string) {
 }
 
 export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
-  const { state, updateHotels } = useDormstelStore();
+  const { state, publishChanges, updateHotels } = useDormstelStore();
   const [draftHotelsState, setDraftHotels] = useState<HotelData[] | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -80,8 +80,8 @@ export function SiteHotelsPage({ editSlug }: { editSlug?: string } = {}) {
     setShowAdd(false);
   };
 
-  const handleSave = () => {
-    updateHotels(draftHotels);
+  const handleSave = async () => {
+    if (!await publishChanges({ hotels: draftHotels })) return;
     setIsDirty(false);
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 2500);

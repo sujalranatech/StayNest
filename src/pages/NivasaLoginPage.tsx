@@ -7,7 +7,8 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
   const { state, authenticateGuest, registerGuest, loginGuest, logoutGuest } = useDormstelStore();
   const { search, navigate } = useRouter();
   const params = new URLSearchParams(search);
-  const redirectTo = params.get("redirect") || "/stays";
+  const requestedRedirect = params.get("redirect") || "/hotels";
+  const redirectTo = /^\/(?!\/)[^\\]*$/.test(requestedRedirect) ? requestedRedirect : "/hotels";
   const reason = params.get("reason");
 
   const existing = state.currentUser;
@@ -16,6 +17,7 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const [regForm, setRegForm] = useState({
     firstName: existing?.firstName || "",
@@ -31,7 +33,9 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
+    setSubmitting(true);
     const res = await authenticateGuest(loginEmail, loginPassword);
+    setSubmitting(false);
     if (!res.ok) {
       setErrorMsg(res.error || "Invalid login credentials.");
       return;
@@ -42,8 +46,9 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
-    if (existing) {
-      loginGuest({
+    setSubmitting(true);
+    const res = existing
+      ? await loginGuest({
         firstName: regForm.firstName.trim(),
         lastName: regForm.lastName.trim(),
         email: regForm.email.trim(),
@@ -51,9 +56,8 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
         gender: regForm.gender,
         emergencyContact: regForm.emergencyContact.trim(),
         city: regForm.city.trim(),
-      });
-    } else {
-      await registerGuest({
+      })
+      : await registerGuest({
         firstName: regForm.firstName.trim(),
         lastName: regForm.lastName.trim(),
         email: regForm.email.trim(),
@@ -63,7 +67,8 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
         city: regForm.city.trim(),
         password: regForm.password,
       });
-    }
+    setSubmitting(false);
+    if (!res.ok) { setErrorMsg(res.error || "Your details could not be saved."); return; }
     navigate(redirectTo);
   };
 
@@ -76,13 +81,14 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
             margin: "0 auto",
             padding: "0 24px",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
             gap: "36px",
             alignItems: "start",
           }}
         >
           {/* Editorial Photo Panel */}
           <div
+            className="sn-auth-visual"
             style={{
               borderRadius: "28px",
               overflow: "hidden",
@@ -132,6 +138,7 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
 
           {/* Auth Card */}
           <div
+            className="sn-auth-card"
             style={{
               background: "#ffffff",
               border: "1px solid var(--sn-border)",
@@ -158,6 +165,7 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
               </div>
             )}
 
+            {errorMsg && <div className="alert alert-danger py-2 px-3 small mb-3" role="alert">{errorMsg}</div>}
             {existing ? (
               <>
                 <p className="sn-eyebrow">Guest Profile</p>
@@ -169,8 +177,9 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                 </p>
                 <form onSubmit={handleRegisterSubmit} className="row g-3">
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">First Name *</label>
+                    <label htmlFor="guest-firstName" className="form-label small fw-semibold">First Name *</label>
                     <input
+                      id="guest-firstName"
                       type="text"
                       className="form-control"
                       required
@@ -179,8 +188,9 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">Last Name *</label>
+                    <label htmlFor="guest-lastName" className="form-label small fw-semibold">Last Name *</label>
                     <input
+                      id="guest-lastName"
                       type="text"
                       className="form-control"
                       required
@@ -189,8 +199,9 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">Email *</label>
+                    <label htmlFor="guest-email" className="form-label small fw-semibold">Email *</label>
                     <input
+                      id="guest-email"
                       type="email"
                       className="form-control"
                       required
@@ -199,8 +210,9 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">Phone Number *</label>
+                    <label htmlFor="guest-phone" className="form-label small fw-semibold">Phone Number *</label>
                     <input
+                      id="guest-phone"
                       type="tel"
                       className="form-control"
                       required
@@ -209,7 +221,7 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 d-flex flex-wrap gap-2 mt-3">
-                    <button type="submit" className="sn-btn-primary" style={{ flex: 1, padding: "12px 20px" }}>
+                    <button type="submit" disabled={submitting} className="sn-btn-primary" style={{ flex: 1, padding: "12px 20px" }}>
                       Update Details &amp; Continue
                     </button>
                     <button
@@ -235,18 +247,14 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                   Enter your email and password to book a stay.
                 </p>
 
-                {errorMsg && (
-                  <div className="alert alert-danger py-2 px-3 small mb-3" role="alert">
-                    {errorMsg}
-                  </div>
-                )}
-
                 <form onSubmit={handleLoginSubmit} className="d-flex flex-column gap-3">
                   <div>
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="guest-login-email" className="form-label small fw-semibold">
                       Email <span className="text-danger">*</span>
                     </label>
                     <input
+                      id="guest-login-email"
+                      autoComplete="username"
                       type="email"
                       className="form-control"
                       required
@@ -256,10 +264,12 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div>
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="guest-login-password" className="form-label small fw-semibold">
                       Password <span className="text-danger">*</span>
                     </label>
                     <input
+                      id="guest-login-password"
+                      autoComplete="current-password"
                       type="password"
                       className="form-control"
                       required
@@ -270,6 +280,7 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                   </div>
                   <button
                     type="submit"
+                    disabled={submitting}
                     className="sn-btn-primary mt-2"
                     style={{ width: "100%", padding: "12px 20px" }}
                   >
@@ -317,22 +328,24 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
 
                 <form onSubmit={handleRegisterSubmit} className="row g-3">
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="guest-firstName" className="form-label small fw-semibold">
                       First Name <span className="text-danger">*</span>
                     </label>
                     <input
                       type="text"
                       className="form-control"
                       required
+                      id="guest-firstName"
                       value={regForm.firstName}
                       onChange={(e) => setRegForm({ ...regForm, firstName: e.target.value })}
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="guest-lastName" className="form-label small fw-semibold">
                       Last Name <span className="text-danger">*</span>
                     </label>
                     <input
+                      id="guest-lastName"
                       type="text"
                       className="form-control"
                       required
@@ -341,10 +354,11 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="guest-email" className="form-label small fw-semibold">
                       Email <span className="text-danger">*</span>
                     </label>
                     <input
+                      id="guest-email"
                       type="email"
                       className="form-control"
                       required
@@ -353,10 +367,11 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="guest-phone" className="form-label small fw-semibold">
                       Phone Number <span className="text-danger">*</span>
                     </label>
                     <input
+                      id="guest-phone"
                       type="tel"
                       className="form-control"
                       required
@@ -365,10 +380,11 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="guest-gender" className="form-label small fw-semibold">
                       Gender <span className="text-danger">*</span>
                     </label>
                     <select
+                      id="guest-gender"
                       className="form-select"
                       required
                       value={regForm.gender}
@@ -381,8 +397,9 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     </select>
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">Emergency Contact</label>
+                    <label htmlFor="guest-emergencyContact" className="form-label small fw-semibold">Emergency Contact</label>
                     <input
+                      id="guest-emergencyContact"
                       type="tel"
                       className="form-control"
                       value={regForm.emergencyContact}
@@ -390,8 +407,9 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">City / Country</label>
+                    <label htmlFor="guest-city" className="form-label small fw-semibold">City / Country</label>
                     <input
+                      id="guest-city"
                       type="text"
                       className="form-control"
                       placeholder="e.g. Mumbai, India"
@@ -400,10 +418,14 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                     />
                   </div>
                   <div className="col-12 col-md-6">
-                    <label className="form-label small fw-semibold">
+                    <label htmlFor="guest-password" className="form-label small fw-semibold">
                       Password <span className="text-danger">*</span>
                     </label>
                     <input
+                      id="guest-password"
+                      minLength={12}
+                      maxLength={128}
+                      autoComplete="new-password"
                       type="password"
                       className="form-control"
                       required
@@ -414,7 +436,7 @@ export function NivasaLoginPage({ initialMode = "login" }: { initialMode?: "logi
                   </div>
 
                   <div className="col-12 mt-2">
-                    <button type="submit" className="sn-btn-primary" style={{ width: "100%", padding: "12px 20px" }}>
+                    <button type="submit" disabled={submitting} className="sn-btn-primary" style={{ width: "100%", padding: "12px 20px" }}>
                       Register &amp; Continue
                     </button>
                   </div>

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { usePaymentGateway } from "../components/RazorpaySandboxModal";
 import { NivasaLayout } from "../components/NivasaLayout";
 import { Link } from "../router";
+import { escapeHtml } from '../lib/receipt';
 import { useDormstelStore } from "../store/dormstelStore";
 
 export function NivasaBookingsPage() {
-  const { state, updateReservationStatus, markReservationPaid, addReview } = useDormstelStore();
+  const { state, updateReservationStatus, markReservationPaid, addReview, checkout } = useDormstelStore();
   const { openPaymentGateway } = usePaymentGateway();
   const user = state.currentUser;
   const [filter, setFilter] = useState<string>("All");
@@ -15,30 +16,31 @@ export function NivasaBookingsPage() {
   const [reviewSaved, setReviewSaved] = useState<string | null>(null);
 
   const printInvoice = (b: (typeof state.reservations)[number]) => {
-    const gst = Math.round(b.total * 0.12);
-    const grand = b.total + gst;
+    const gst = b.taxes || 0;
+    const grand = b.total;
+    const net = b.total - gst;
     const win = window.open("", "_blank", "width=720,height=820");
     if (!win) return;
     win.document.write(`
       <html><head><title>Invoice ${b.ref} - Nivasa</title>
       <style>body{font-family:system-ui,sans-serif;padding:32px;color:#1f241f}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}.right{text-align:right}</style>
       </head><body>
-      <h1>Nivasa — Tax Invoice / Booking Receipt</h1>
+      <h1>Nivasa — Booking Receipt</h1>
       <p>Booking Ref: <strong>${b.ref}</strong> · Status: ${b.status} · Payment: ${b.paymentStatus || "Unpaid"}</p>
-      <p>Guest: <strong>${b.guest.name}</strong> (${b.guest.email || ""})</p>
+      <p>Guest: <strong>${escapeHtml(b.guest.name)}</strong> (${escapeHtml(b.guest.email)})</p>
       <table>
         <tr><th>Description</th><th class="right">Amount</th></tr>
-        <tr><td>${b.room} (Unit #${b.roomUnit}) · ${b.checkIn} to ${b.checkOut} (${b.nights} nights)</td><td class="right">₹${b.total.toLocaleString("en-IN")}</td></tr>
-        ${b.discountCode ? `<tr><td>Promo Applied (${b.discountCode})</td><td class="right">Included (-₹${(b.discountAmount || 0).toLocaleString("en-IN")})</td></tr>` : ""}
+        <tr><td>${escapeHtml(b.room)} (Units ${escapeHtml((b.roomUnits || [b.roomUnit]).join(', '))}) · ${b.checkIn} to ${b.checkOut} (${b.nights} nights)</td><td class="right">₹${net.toLocaleString("en-IN")}</td></tr>
+        ${b.discountCode ? `<tr><td>Promo Applied (${escapeHtml(b.discountCode)})</td><td class="right">Included (-₹${(b.discountAmount || 0).toLocaleString("en-IN")})</td></tr>` : ""}
         <tr><td>GST &amp; Taxes (12%)</td><td class="right">₹${gst.toLocaleString("en-IN")}</td></tr>
         <tr><th>Total</th><th class="right">₹${grand.toLocaleString("en-IN")}</th></tr>
       </table>
-      ${b.paymentId ? `<p style="margin-top:16px">Transaction ID: ${b.paymentId} (${b.paymentMethod || "Razorpay"})</p>` : ""}
-      <p style="margin-top:24px;font-size:12px;color:#6b7280">Cancellation Policy: ${b.cancellationPolicy || "Free cancellation up to 48 hours before check-in."}</p>
-      <script>window.print();</script>
+      ${b.paymentId ? `<p style="margin-top:16px">Transaction ID: ${escapeHtml(b.paymentId)} (${escapeHtml(b.paymentMethod)})</p>` : ""}
+      <p style="margin-top:24px;font-size:12px;color:#6b7280">Cancellation Policy: ${escapeHtml(b.cancellationPolicy)}</p>
       </body></html>
     `);
     win.document.close();
+    win.print();
   };
 
   if (!user) {
@@ -73,12 +75,10 @@ export function NivasaBookingsPage() {
     );
   }
 
-  const fullName = `${user.firstName} ${user.lastName}`.trim().toLowerCase();
   const myBookings = state.reservations.filter((r) => {
     const matchesEmail =
       r.guest.email && r.guest.email.toLowerCase() === user.email.toLowerCase();
-    const matchesName = r.guest.name.toLowerCase() === fullName;
-    return matchesEmail || matchesName;
+    return matchesEmail;
   });
 
   const filtered =
@@ -86,7 +86,7 @@ export function NivasaBookingsPage() {
 
   const totalSpent = myBookings
     .filter((r) => r.paymentStatus === "Paid")
-    .reduce((sum, r) => sum + r.total + Math.round(r.total * 0.12), 0);
+    .reduce((sum, r) => sum + r.total, 0);
 
   return (
     <NivasaLayout>
@@ -275,8 +275,9 @@ export function NivasaBookingsPage() {
                           {b.room}
                         </h3>
                         <div style={{ fontSize: "0.86rem", color: "var(--sn-muted)" }}>
-                          Unit #{b.roomUnit} &bull; {b.checkIn} → {b.checkOut} ({b.nights} nights)
+                          Units #{(b.roomUnits?.length ? b.roomUnits : [b.roomUnit]).join(', #')} &bull; {b.checkIn} → {b.checkOut} ({b.nights} nights)
                         </div>
+                        {b.refundStatus && b.refundStatus !== 'None' && <p style={{ fontSize: '0.82rem', marginTop: 6 }}>Refund: {b.refundStatus}{b.refundStatus === 'Pending' ? ' — awaiting processing confirmation.' : ''}</p>}
                         {b.paymentId && (
                           <div style={{ fontSize: "0.76rem", color: "var(--sn-muted)", marginTop: 2 }}>
                             Transaction ID: {b.paymentId}
@@ -286,16 +287,16 @@ export function NivasaBookingsPage() {
 
                       <div className="d-flex flex-column align-items-md-end gap-2">
                         <div className="sn-display" style={{ fontSize: "1.6rem", color: "var(--sn-primary)" }}>
-                          ₹{(b.total + Math.round(b.total * 0.12)).toLocaleString("en-IN")}
+                          ₹{b.total.toLocaleString("en-IN")}
                         </div>
                         <div className="d-flex flex-wrap gap-2">
-                          {b.paymentStatus !== "Paid" && b.status !== "Cancelled" && (
+                          {checkout.onlineAvailable && b.paymentStatus === "Unpaid" && b.status !== "Cancelled" && (
                             <button
                               type="button"
                               className="sn-btn-primary"
                               style={{ padding: "7px 14px", fontSize: "0.82rem" }}
                               onClick={() => {
-                                const grand = b.total + Math.round(b.total * 0.12);
+                                const grand = b.total;
                                 openPaymentGateway({
                                   bookingRef: b.ref,
                                   roomName: b.room,
@@ -331,7 +332,7 @@ export function NivasaBookingsPage() {
                               Print Receipt
                             </button>
                           )}
-                          {(b.status === "Confirmed" || b.status === "Checked out") && (
+                          {b.status === "Checked out" && (
                             <button
                               type="button"
                               className="sn-btn-outline"
@@ -401,13 +402,15 @@ export function NivasaBookingsPage() {
                                   const hotelMatch = state.hotels.find(
                                     (h) => h.name.toLowerCase() === (matchedRoom?.hotelName || "").toLowerCase()
                                   ) || state.hotels[0];
-                                  await addReview({
+                                  const saved = await addReview({
+                                    reservationRef: b.ref,
                                     hotelSlug: hotelMatch.slug,
                                     guestName: `${user.firstName} ${user.lastName}`.trim(),
                                     guestEmail: user.email,
                                     rating: reviewRating,
                                     comment: reviewComment.trim(),
                                   });
+                                  if (!saved) return;
                                   setReviewRef(null);
                                   setReviewSaved(b.ref);
                                 }}
@@ -419,7 +422,7 @@ export function NivasaBookingsPage() {
                         )}
                         {reviewSaved === b.ref && (
                           <div style={{ fontSize: "0.78rem", color: "#047857", fontWeight: 600 }}>
-                            Thank you! Your review has been published.
+                            Thank you! Your review has been submitted for moderation.
                           </div>
                         )}
                       </div>

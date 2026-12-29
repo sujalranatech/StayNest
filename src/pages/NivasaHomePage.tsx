@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { NivasaFooter } from "../components/NivasaFooter";
+import { ServiceNotice } from '../components/ServiceNotice';
 import { addDaysToIso, getTomorrowIso } from "../lib/dateUtils";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
@@ -29,9 +30,8 @@ const FEATURE_ITEMS = [
 ];
 
 export function NivasaHomePage() {
-  const { state, logoutGuest } = useDormstelStore();
+  const { state } = useDormstelStore();
   const { navigate } = useRouter();
-  const user = state.currentUser;
   const tomorrowIso = getTomorrowIso();
   const carouselRef = useRef<HTMLDivElement>(null);
   const [selectedHotelSlug, setSelectedHotelSlug] = useState<string>("all");
@@ -42,10 +42,7 @@ export function NivasaHomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const primarySlide = state.heroSlides[0];
-  const heroBg =
-    primarySlide && primarySlide.image.startsWith("data:")
-      ? primarySlide.image
-      : "/assets/staynest/hero.png";
+  const heroBg = primarySlide?.image || "/assets/staynest/hero.png";
 
   const handleSearchReserve = (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,9 +120,12 @@ export function NivasaHomePage() {
               style={{ padding: "6px 12px" }}
               onClick={() => setMobileMenuOpen((o) => !o)}
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="home-mobile-menu"
             >
               ☰
             </button>
+            {/* Login functionality commented out for now
             {user ? (
               <>
                 <Link
@@ -165,10 +165,12 @@ export function NivasaHomePage() {
                 Login
               </Link>
             )}
+            */}
           </div>
         </div>
         {mobileMenuOpen && (
           <div
+            id="home-mobile-menu"
             className="d-lg-none"
             style={{
               background: "rgba(253, 250, 246, 0.98)",
@@ -191,6 +193,7 @@ export function NivasaHomePage() {
         )}
       </header>
 
+      <ServiceNotice />
       {/* Hero Section */}
       <section className="sn-hero">
         <div
@@ -324,7 +327,8 @@ export function NivasaHomePage() {
               </span>
               <input
                 type="text"
-                placeholder="Try “Supreme Room”, “Deluxe”, or “Premium Dorms”…"
+                aria-label="Search stays"
+                placeholder="Try “Forest Canopy”, “Lakehouse”, or “Udaipur”…"
                 value={askQuery}
                 onChange={(e) => setAskQuery(e.target.value)}
               />
@@ -485,7 +489,7 @@ export function NivasaHomePage() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
               gap: "24px",
             }}
           >
@@ -510,10 +514,31 @@ export function NivasaHomePage() {
               </Link>
             ))}
 
-            {state.attractions.slice(0, 3).map((att, idx) => (
+          </div>
+
+          <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-5 mb-4 pt-3">
+            <div>
+              <p className="sn-eyebrow">Nearby Places</p>
+              <h3 className="sn-display" style={{ fontSize: "clamp(1.5rem, 2.5vw, 2.1rem)", margin: 0 }}>
+                Popular places to visit near our hotels
+              </h3>
+            </div>
+            <Link to="/destinations" className="sn-btn-outline">
+              All Nearby Places ({state.attractions.length}) →
+            </Link>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))",
+              gap: "24px",
+            }}
+          >
+            {state.attractions.slice(0, 6).map((att, idx) => (
               <Link
                 key={`${att.name}-${idx}`}
-                to="/attractions"
+                to="/destinations"
                 className="text-decoration-none"
                 style={{ color: "inherit" }}
               >
@@ -525,7 +550,7 @@ export function NivasaHomePage() {
                     {att.name}
                   </div>
                   <div style={{ fontSize: "0.82rem", color: "var(--sn-muted)" }}>
-                    Nearby Destination
+                    Popular Tourist Attraction
                   </div>
                 </div>
               </Link>

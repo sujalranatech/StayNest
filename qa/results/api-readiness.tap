@@ -1,0 +1,52 @@
+
+> easystay@0.0.0 test:api
+> node --test qa/api-readiness.test.mjs
+
+◇ injected env (8) from .env
+◇ injected env (2) from atlas-credentials (1).env
+✔ readiness requires both configured administration and real bookable inventory (4421.0296ms)
+✔ price changes require the guest to review the latest total before reserving (1185.5589ms)
+✔ registration cannot replace an existing account password (470.1197ms)
+✔ registration and profile validation reject invalid/weak account details (271.8602ms)
+✔ CMS and reservation admin operations reject anonymous writes (239.5486ms)
+✔ anonymous bootstrap excludes private records and payment secrets (385.5172ms)
+✔ initial database seeding requires admin authorization and cannot overwrite a catalog (231.6509ms)
+✔ pay-at-property reservation calculates totals and allocates every room (208.8326ms)
+✔ reservation payment and cancellation require ownership authorization (747.4176ms)
+✔ invalid dates, room counts, promo codes and unavailable units are rejected (466.9627ms)
+✔ concurrent booking requests cannot oversell the same unit (610.6181ms)
+✔ booking retries are idempotent and do not duplicate confirmation email (612.151ms)
+✔ availability reflects multi-room reservations and cancellation releases all units (311.0866ms)
+✔ cancellation policy is enforced on the server (772.0624ms)
+✔ admin records property payments and actual cash refunds without false automatic refunds (615.4598ms)
+✔ unverified reviews are rejected and completed-stay reviews require moderation (504.8056ms)
+[api] PATCH /api/reservations/NV-479F3FD8506544F493B2: 503
+✔ checkout marks every allocated room dirty and releases its inventory locks atomically (395.7162ms)
+[api] PUT /api/state: 503
+✔ CMS saves persist, reject stale revisions and report backend failures (313.7429ms)
+✔ admin cannot overwrite payment state or remove a reserved unit (361.2843ms)
+[api] POST /api/payments/create-order: 503
+✔ empty payment verification and unavailable online checkout never succeed (242.2077ms)
+✔ Razorpay checkout uses a server order and captured payment verification (1098.4871ms)
+✔ uncaptured, wrong-amount and mismatched payments cannot confirm a booking (906.5381ms)
+[api] POST /api/payments/create-order: 502
+✔ provider outage leaves checkout unpaid and does not open a simulated success path (270.7736ms)
+✔ payment reconciliation recovers a captured payment after a lost browser callback (263.9064ms)
+✔ online refund remains pending until the provider confirms processing (388.2157ms)
+✔ a payment captured after inventory is taken is cancelled and queued for refund (578.2171ms)
+✔ verified webhook processing is idempotent and rejects untrusted events (333.5947ms)
+✔ email outage does not fabricate delivery or undo a confirmed reservation (210.0354ms)
+✔ session expiry, logout and CSRF protections fail closed (287.867ms)
+✔ legacy admin must upgrade its password and the change invalidates old sessions (381.7412ms)
+✔ authentication throttling is enforced (1743.7964ms)
+[api] POST /api/auth/register: 503
+✔ database outage does not report successful writes (26.5327ms)
+✔ provider adapters use the documented order/refund contracts and escape email content (7.8069ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27136.2829

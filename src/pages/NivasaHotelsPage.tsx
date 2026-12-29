@@ -105,6 +105,15 @@ export function NivasaHotelsPage() {
 
       <section style={{ padding: "72px 0 96px" }}>
         <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 40px" }} className="d-flex flex-column gap-5">
+          {filteredHotels.length === 0 && (
+            <div role="status" className="sn-empty-state">
+              <h2 className="sn-display">No stays found</h2>
+              <p>Try a different hotel name or destination, or browse our full collection.</p>
+              <button type="button" className="sn-btn-primary" onClick={() => setSearch("")}>
+                View all hotels
+              </button>
+            </div>
+          )}
           {filteredHotels.map((hotel, idx) => {
             const hotelRooms = state.rooms.filter(
               (r) => r.hotelName.toLowerCase() === hotel.name.toLowerCase()
@@ -122,7 +131,7 @@ export function NivasaHotelsPage() {
                   borderRadius: "28px",
                   overflow: "hidden",
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
                 }}
               >
                 <div style={{ minHeight: "340px", order: idx % 2 === 1 ? 2 : 1 }}>

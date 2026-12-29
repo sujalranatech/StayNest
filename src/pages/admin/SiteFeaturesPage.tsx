@@ -6,7 +6,7 @@ import { Link } from "../../router";
 import { type CouponCode, type GuestReview, type LuxuryItem, useDormstelStore } from "../../store/dormstelStore";
 
 export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: number } = {}) {
-  const { state, updateFacilities, updateAttractions, updateLuxuries, updateCoupons, updateReviews } =
+  const { state, publishChanges, updateAttractions } =
     useDormstelStore();
   const [draftFacilitiesState, setDraftFacilities] = useState<FacilityData[] | null>(null);
   const [draftAttractionsState, setDraftAttractions] = useState<AttractionData[] | null>(null);
@@ -35,12 +35,8 @@ export function SiteFeaturesPage({ editAttractionIdx }: { editAttractionIdx?: nu
     setSavedNotice(false);
   };
 
-  const handleSave = () => {
-    updateFacilities(draftFacilities);
-    updateAttractions(draftAttractions);
-    updateLuxuries(draftLuxuries);
-    updateCoupons(draftCoupons);
-    updateReviews(draftReviews);
+  const handleSave = async () => {
+    if (!await publishChanges({ facilities: draftFacilities, attractions: draftAttractions, luxuries: draftLuxuries, coupons: draftCoupons, reviews: draftReviews })) return;
     setIsDirty(false);
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 2500);

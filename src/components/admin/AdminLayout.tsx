@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useRouter } from "../../router";
 import { useDormstelStore } from "../../store/dormstelStore";
 import "../../styles/lobby-theme.css";
+import { ServiceNotice } from '../ServiceNotice';
 
 export type AdminRouteKey =
   | "dashboard"
@@ -22,7 +23,7 @@ interface AdminLayoutProps {
 }
 
 export function AdminLayout({ title, current, children }: AdminLayoutProps) {
-  const { state, markAllNotificationsRead, logoutAdmin } = useDormstelStore();
+  const { state, markAllNotificationsRead, logoutAdmin, syncStatus, syncError, retrySave, discardDraft, initialized, initializeCatalog } = useDormstelStore();
   const { navigate } = useRouter();
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     try {
@@ -351,6 +352,7 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
                 className="lobby-btn lobby__mobile-toggle"
                 onClick={() => setSidebarOpen((o) => !o)}
                 aria-label="Toggle sidebar"
+                aria-expanded={sidebarOpen}
               >
                 ☰
               </button>
@@ -395,6 +397,7 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
                 className="lobby-btn"
                 onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
                 title="Toggle light/dark theme"
+                aria-label="Toggle light/dark theme"
               >
                 {theme === "light" ? "🌙 Dark" : "☀️ Light"}
               </button>
@@ -454,19 +457,24 @@ export function AdminLayout({ title, current, children }: AdminLayoutProps) {
                 </div>
               )}
 
-              <Link
-                to="/sign-in"
+              <button
+                type="button"
                 className="lobby-btn"
-                onClick={() => {
-                  logoutAdmin();
+                onClick={async () => {
+                  if (await logoutAdmin()) navigate('/sign-in');
                 }}
               >
                 {state.settings.profileName.split(" ")[0]} · Sign out
-              </Link>
+              </button>
             </div>
           </header>
 
           <main id="main" className="lobby__content" tabIndex={-1}>
+            <ServiceNotice />
+            {!initialized && <div className="lobby-card"><h2 className="lobby-card__title">Initialize your property catalog</h2><p>Set up the initial hotels, suites, and room inventory before accepting reservations.</p><button type="button" className="lobby-btn lobby-btn--primary" onClick={() => { void initializeCatalog(); }}>Initialize catalog</button></div>}
+            {syncStatus !== 'idle' && <div className="lobby-card" role={syncStatus === 'error' ? 'alert' : 'status'}>
+              {syncStatus === 'saving' ? 'Saving changes…' : syncStatus === 'saved' ? 'All changes saved to the server.' : <><p>{syncError} Your pending changes are retained in this tab.</p><div className="d-flex flex-wrap gap-2"><button type="button" className="lobby-btn" onClick={() => { void retrySave(); }}>Retry save</button><button type="button" className="lobby-btn" onClick={() => { void discardDraft().then(() => window.location.reload()); }}>Discard pending edits and reload</button></div></>}
+            </div>}
             {children}
           </main>
         </div>

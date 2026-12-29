@@ -1,198 +1,54 @@
-const ADMIN_TOKEN_KEY = "staynest_admin_token_v1";
+import type { AdminReservation, AdminSessionUser, DormstelAppState, GuestReview, GuestUser } from '../store/dormstelStore';
 
-export function getAdminToken(): string {
-  try {
-    return localStorage.getItem(ADMIN_TOKEN_KEY) || "";
-  } catch {
-    return "";
-  }
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) { super(message); this.status = status; }
 }
+export interface CheckoutConfig { mode: 'pay_at_property' | 'razorpay' | 'disabled'; onlineAvailable: boolean }
+export interface IntegrationStatus { ready: boolean; paymentMode: string; emailEnabled: boolean; blockers: string[]; warnings: string[] }
+export interface StateResponse { ok: boolean; initialized: boolean; state?: Partial<DormstelAppState> & { revision?: number }; checkout?: CheckoutConfig; integrations?: IntegrationStatus }
 
-export function setAdminToken(token: string) {
+async function requestJson<T>(url: string, options: RequestInit = {}): Promise<T> {
+  let response: Response;
   try {
-    if (token) localStorage.setItem(ADMIN_TOKEN_KEY, token);
-  } catch {
-    // ignore
-  }
-}
-
-export function clearAdminToken() {
-  try {
-    localStorage.removeItem(ADMIN_TOKEN_KEY);
-  } catch {
-    // ignore
-  }
-}
-
-async function requestJson<T>(url: string, options?: RequestInit, useAdminAuth = false): Promise<T> {
-  const token = useAdminAuth ? getAdminToken() : "";
-  const res = await fetch(url, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options?.headers || {}),
-    },
-    ...options,
-  });
-  const data = await res.json();
-  if (!res.ok && data && typeof data === "object" && "ok" in data) {
-    return data as T;
-  }
-  if (!res.ok) {
-    throw new Error((data && data.error) || `Request failed with status ${res.status}`);
-  }
+    response = await fetch(url, { ...options, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'Nivasa', ...options.headers }, signal: options.signal || AbortSignal.timeout(30000) });
+  } catch { throw new ApiError('Unable to reach the service. Your changes have not been confirmed. Please retry.', 0); }
+  let data;
+  try { data = await response.json(); } catch { throw new ApiError('The service returned an unexpected response. Please retry.', response.status); }
+  if (!response.ok || data.ok === false) throw new ApiError(data.error || `Request failed (${response.status}).`, response.status);
   return data as T;
 }
-
+const json = (method: string, body: unknown = {}) => ({ method, body: JSON.stringify(body) });
+const refUrl = (ref: string) => `/api/reservations/${encodeURIComponent(ref)}`;
 export const stayNestApi = {
-  bootstrap: () =>
-    requestJson<{ ok: boolean; initialized: boolean; state?: Record<string, unknown> }>(
-      "/api/bootstrap"
-    ),
-
-  seed: (payload: Record<string, unknown>) =>
-    requestJson<{ ok: boolean; seeded: boolean }>("/api/bootstrap/seed", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  saveState: (payload: Record<string, unknown>) =>
-    requestJson<{ ok: boolean }>(
-      "/api/state",
-      {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      },
-      true
-    ),
-
-  register: (payload: Record<string, unknown>) =>
-    requestJson<{ ok: boolean; user?: Record<string, unknown>; token?: string; error?: string }>(
-      "/api/auth/register",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-      }
-    ),
-
-  login: (email: string, password: string) =>
-    requestJson<{ ok: boolean; user?: Record<string, unknown>; token?: string; error?: string }>(
-      "/api/auth/login",
-      {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      }
-    ),
-
-  adminLogin: (email: string, password: string) =>
-    requestJson<{
-      ok: boolean;
-      admin?: { email: string; name: string; role: string };
-      token?: string;
-      error?: string;
-    }>("/api/admin/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password }),
-    }),
-
-  createReservation: (reservation: Record<string, unknown>) =>
-    requestJson<{ ok: boolean; reservation?: Record<string, unknown>; error?: string }>(
-      "/api/reservations",
-      {
-        method: "POST",
-        body: JSON.stringify(reservation),
-      }
-    ),
-
-  payReservation: (ref: string, paymentMethod: string, paymentId: string) =>
-    requestJson<{ ok: boolean }>(`/api/reservations/${encodeURIComponent(ref)}/pay`, {
-      method: "POST",
-      body: JSON.stringify({ paymentMethod, paymentId }),
-    }),
-
-  cancelReservation: (ref: string) =>
-    requestJson<{ ok: boolean }>(`/api/reservations/${encodeURIComponent(ref)}/cancel`, {
-      method: "POST",
-    }),
-
-  updateReservation: (ref: string, partial: Record<string, unknown>) =>
-    requestJson<{ ok: boolean }>(
-      `/api/reservations/${encodeURIComponent(ref)}`,
-      {
-        method: "PATCH",
-        body: JSON.stringify(partial),
-      },
-      true
-    ),
-
-  deleteReservation: (ref: string) =>
-    requestJson<{ ok: boolean }>(
-      `/api/reservations/${encodeURIComponent(ref)}`,
-      {
-        method: "DELETE",
-      },
-      true
-    ),
-
-  createPaymentOrder: (amount: number, receipt: string) =>
-    requestJson<{
-      ok: boolean;
-      mode?: string;
-      orderId?: string;
-      amount?: number;
-      currency?: string;
-      keyId?: string;
-    }>("/api/payments/create-order", {
-      method: "POST",
-      body: JSON.stringify({ amount, receipt }),
-    }),
-
-  verifyPayment: (payload: {
-    ref: string;
-    razorpay_order_id?: string;
-    razorpay_payment_id?: string;
-    razorpay_signature?: string;
-    paymentMethod?: string;
-  }) =>
-    requestJson<{ ok: boolean; verified?: boolean }>("/api/payments/verify", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  uploadImage: (dataUrl: string) =>
-    requestJson<{ ok: boolean; url?: string; provider?: string }>(
-      "/api/upload",
-      {
-        method: "POST",
-        body: JSON.stringify({ dataUrl }),
-      },
-      true
-    ),
-
-  checkAvailability: (checkIn: string, checkOut: string) =>
-    requestJson<{
-      ok: boolean;
-      bookedUnits?: string[];
-      bookedByRoom?: Record<string, number>;
-    }>(
-      `/api/availability?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}`
-    ),
-
-  submitReview: (payload: {
-    hotelSlug: string;
-    guestName: string;
-    guestEmail?: string;
-    rating: number;
-    comment: string;
-  }) =>
-    requestJson<{ ok: boolean; review?: Record<string, unknown>; error?: string }>("/api/reviews", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-
-  sendBookingEmail: (ref: string) =>
-    requestJson<{ ok: boolean; sent?: boolean; to?: string }>(
-      `/api/reservations/${encodeURIComponent(ref)}/email`,
-      { method: "POST" }
-    ),
+  bootstrap: () => requestJson<StateResponse>('/api/bootstrap'),
+  session: () => requestJson<{ ok: boolean; user: GuestUser | null; admin: AdminSessionUser | null }>('/api/session'),
+  adminState: () => requestJson<StateResponse>('/api/admin/state'),
+  integrations: () => requestJson<IntegrationStatus>('/api/admin/integrations'),
+  seed: (payload: unknown) => requestJson<{ revision: number }>('/api/bootstrap/seed', json('POST', payload)),
+  saveState: (payload: unknown) => requestJson<{ revision: number }>('/api/state', json('PUT', payload)),
+  register: (payload: unknown) => requestJson<{ user: GuestUser }>('/api/auth/register', json('POST', payload)),
+  login: (email: string, password: string) => requestJson<{ user: GuestUser }>('/api/auth/login', json('POST', { email, password })),
+  adminLogin: (email: string, password: string) => requestJson<{ admin: AdminSessionUser }>('/api/admin/login', json('POST', { email, password })),
+  logoutGuest: () => requestJson('/api/auth/logout', json('POST')),
+  logoutAdmin: () => requestJson('/api/admin/logout', json('POST')),
+  changeAdminPassword: (currentPassword: string, newPassword: string) => requestJson('/api/admin/password', json('POST', { currentPassword, newPassword })),
+  updateProfile: (payload: GuestUser) => requestJson<{ user: GuestUser }>('/api/auth/profile', json('PUT', payload)),
+  reservations: () => requestJson<{ reservations: AdminReservation[] }>('/api/reservations'),
+  reservation: (ref: string) => requestJson<{ reservation: AdminReservation }>(refUrl(ref)),
+  createInquiry: (payload: unknown, requestKey: string) => requestJson<{ reservation: AdminReservation }>('/api/inquiries', { ...json('POST', payload), headers: { 'Idempotency-Key': requestKey } }),
+  createReservation: (payload: unknown, requestKey: string) => requestJson<{ reservation: AdminReservation }>('/api/reservations', { ...json('POST', payload), headers: { 'Idempotency-Key': requestKey } }),
+  cancelReservation: (ref: string) => requestJson<{ reservation: AdminReservation }>(`${refUrl(ref)}/cancel`, json('POST')),
+  updateReservation: (ref: string, partial: unknown) => requestJson<{ reservation: AdminReservation }>(refUrl(ref), json('PATCH', partial)),
+  collectPayment: (ref: string) => requestJson<{ reservation: AdminReservation }>(`/api/admin/reservations/${encodeURIComponent(ref)}/collect`, json('POST')),
+  refund: (ref: string) => requestJson<{ reservation: AdminReservation }>(`${refUrl(ref)}/refund`, json('POST')),
+  cashRefund: (ref: string, note: string) => requestJson<{ reservation: AdminReservation }>(`/api/admin/reservations/${encodeURIComponent(ref)}/cash-refund`, json('POST', { note })),
+  reconcile: (ref: string) => requestJson<{ reservation: AdminReservation }>(`${refUrl(ref)}/reconcile`, json('POST')),
+  createPaymentOrder: (ref: string) => requestJson<{ mode: 'live' | 'test'; orderId: string; amount: number; currency: string; keyId: string }>('/api/payments/create-order', json('POST', { ref })),
+  verifyPayment: (payload: { ref: string; razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => requestJson<{ verified: boolean; reservation: AdminReservation }>('/api/payments/verify', json('POST', payload)),
+  uploadImage: (dataUrl: string) => requestJson<{ url: string; provider: string }>('/api/upload', json('POST', { dataUrl })),
+  checkAvailability: (checkIn: string, checkOut: string) => requestJson<{ ok: boolean; bookedUnits: string[]; bookedByRoom: Record<string, number>; availableByRoom: Record<string, number> }>(`/api/availability?checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}`),
+  submitReview: (payload: unknown) => requestJson<{ review: GuestReview }>('/api/reviews', json('POST', payload)),
+  markNotificationsRead: () => requestJson('/api/admin/notifications/read', json('POST')),
+  sendBookingEmail: (ref: string) => requestJson<{ sent: boolean; pending?: boolean; disabled?: boolean }>(`${refUrl(ref)}/email`, json('POST')),
 };

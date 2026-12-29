@@ -1,0 +1,38 @@
+{
+  "databaseWasIsolated": true,
+  "provider": "Injected QA provider; no real money or email",
+  "results": [
+    {
+      "name": "isolated MongoDB connection, indexes, admin login and catalog initialization",
+      "result": "PASS"
+    },
+    {
+      "name": "real database transactions prevent concurrent overselling",
+      "result": "PASS"
+    },
+    {
+      "name": "different accounts cannot access or cancel each other’s reservations",
+      "result": "PASS"
+    },
+    {
+      "name": "staff collection and cash refund persist correctly",
+      "result": "PASS"
+    },
+    {
+      "name": "real MongoDB idempotency returns one booking for repeated requests",
+      "result": "PASS"
+    },
+    {
+      "name": "online order, captured-payment verification and refund use persisted records",
+      "result": "PASS"
+    },
+    {
+      "name": "checkout persists housekeeping changes and releases the stay locks in one transaction",
+      "result": "PASS"
+    },
+    {
+      "name": "concurrent CMS edits are revision-checked and publicly persisted",
+      "result": "PASS"
+    }
+  ]
+}

@@ -1,9 +1,12 @@
 import { AdminLayout } from "../../components/admin/AdminLayout";
+import { useState } from 'react';
 import { KpiStatTile } from "../../components/admin/LobbyCharts";
 import { type RoomHousekeepingStatus, useDormstelStore } from "../../store/dormstelStore";
 
 export function AdminRoomsPage() {
-  const { state, cycleRoomUnitStatus, updateRoomPrice } = useDormstelStore();
+  const { state, cycleRoomUnitStatus, updateRoomPrice, updateRoomUnits } = useDormstelStore();
+  const [newNumber, setNewNumber] = useState('');
+  const [newSuite, setNewSuite] = useState('');
 
   const countBy = (s: RoomHousekeepingStatus) =>
     state.roomUnits.filter((u) => u.status === s).length;
@@ -38,13 +41,22 @@ export function AdminRoomsPage() {
       </div>
 
       <div className="lobby-grid lobby-grid--kpis">
-        <KpiStatTile label="Ready to sell" value={String(countBy("clean"))} change={12} period="vs yesterday" />
-        <KpiStatTile label="To clean" value={String(countBy("dirty"))} change={-8} invert period="vs yesterday" />
-        <KpiStatTile label="Occupied" value={String(countBy("occupied"))} change={4} period="vs yesterday" />
-        <KpiStatTile label="Out of order" value={String(countBy("ooo"))} change={0} invert period="vs yesterday" />
+        <KpiStatTile label="Ready to sell" value={String(countBy("clean"))} period="Current inventory" />
+        <KpiStatTile label="To clean" value={String(countBy("dirty"))} period="Current inventory" />
+        <KpiStatTile label="Occupied" value={String(countBy("occupied"))} period="Checked-in stays" />
+        <KpiStatTile label="Out of order" value={String(countBy("ooo"))} period="Current inventory" />
       </div>
 
       {/* Room Type Pricing Synced with Public Frontend */}
+      <form className="lobby-card" onSubmit={event => { event.preventDefault(); const suite = state.rooms.find(room => room.slug === (newSuite || state.rooms[0]?.slug)); if (!suite) return; updateRoomUnits([...state.roomUnits, { number: newNumber.trim(), slug: suite.slug, type: suite.name, floor: suite.hotelName, status: 'clean' }]); setNewNumber(''); }}>
+        <h2 className="lobby-card__title">Add a bookable room unit</h2>
+        <p>A suite needs at least one physical room unit before guests can reserve it.</p>
+        <div className="d-flex flex-wrap gap-2">
+          <input className="lobby-input" aria-label="New room unit number" value={newNumber} onChange={event => setNewNumber(event.target.value)} required pattern="[A-Za-z0-9_-]{1,30}" placeholder="Unit number, e.g. 401" style={{ maxWidth: 200 }} />
+          <select className="lobby-select" aria-label="Suite for new unit" value={newSuite || state.rooms[0]?.slug || ''} onChange={event => setNewSuite(event.target.value)} style={{ maxWidth: 300 }}>{state.rooms.map(room => <option key={room.slug} value={room.slug}>{room.name}</option>)}</select>
+          <button type="submit" className="lobby-btn lobby-btn--primary">Add room unit</button>
+        </div>
+      </form>
       <div className="lobby-card">
         <h2 className="lobby-card__title">Room categories &amp; live website pricing</h2>
         <div className="lobby-card__sub">

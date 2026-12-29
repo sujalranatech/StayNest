@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useRouter } from "../router";
-import { useDormstelStore } from "../store/dormstelStore";
 import { NivasaFooter } from "./NivasaFooter";
+import { ServiceNotice } from './ServiceNotice';
 import "../styles/nivasa.css";
 
 interface StayNestLayoutProps {
@@ -10,10 +10,8 @@ interface StayNestLayoutProps {
 }
 
 export function NivasaLayout({ overlayHeader = false, children }: StayNestLayoutProps) {
-  const { state, logoutGuest } = useDormstelStore();
   const { pathname } = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const user = state.currentUser;
 
   const navLinks = [
     { label: "Hotels", to: "/hotels" },
@@ -81,9 +79,12 @@ export function NivasaLayout({ overlayHeader = false, children }: StayNestLayout
               style={{ padding: "6px 12px" }}
               onClick={() => setMobileOpen((o) => !o)}
               aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
+              aria-controls="guest-mobile-menu"
             >
               ☰
             </button>
+            {/* Login functionality commented out for now
             {user ? (
               <>
                 <Link
@@ -123,11 +124,13 @@ export function NivasaLayout({ overlayHeader = false, children }: StayNestLayout
                 Login
               </Link>
             )}
+            */}
           </div>
         </div>
 
         {mobileOpen && (
           <div
+            id="guest-mobile-menu"
             className="d-lg-none"
             style={{
               background: "var(--sn-bg)",
@@ -156,6 +159,7 @@ export function NivasaLayout({ overlayHeader = false, children }: StayNestLayout
         )}
       </header>
 
+      <ServiceNotice />
       <main>{children}</main>
 
       <a

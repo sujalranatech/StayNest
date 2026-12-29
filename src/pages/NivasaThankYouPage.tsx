@@ -1,15 +1,15 @@
-import { usePaymentGateway } from "../components/RazorpaySandboxModal";
 import { NivasaLayout } from "../components/NivasaLayout";
 import { Link, useRouter } from "../router";
 import { useDormstelStore } from "../store/dormstelStore";
 
 export function NivasaThankYouPage() {
   const { search } = useRouter();
-  const { state, markReservationPaid } = useDormstelStore();
-  const { openPaymentGateway } = usePaymentGateway();
+  const { state, sessionLoading } = useDormstelStore();
   const params = new URLSearchParams(search);
-  const room = params.get("room");
   const ref = params.get("ref");
+  const roomParam = params.get("room");
+  const checkInParam = params.get("checkIn");
+  const checkOutParam = params.get("checkOut");
   const saved = ref ? state.reservations.find((r) => r.ref === ref) : undefined;
 
   return (
@@ -43,19 +43,21 @@ export function NivasaThankYouPage() {
             ✓
           </div>
           <h1 className="sn-display" style={{ fontSize: "2.4rem", color: "var(--sn-ink)" }}>
-            {saved?.paymentStatus === "Paid"
-              ? "Booking Confirmed & Paid"
-              : "Reservation Request Received"}
+            {saved?.status === 'Cancelled'
+              ? 'Inquiry Cancelled'
+              : sessionLoading
+              ? 'Loading your inquiry…'
+              : ref || saved
+              ? 'Room Inquiry Received'
+              : 'Inquiry Not Found'}
           </h1>
           <p style={{ color: "var(--sn-muted)", lineHeight: 1.65, marginTop: 12 }}>
-            {saved?.paymentStatus === "Paid"
-              ? `Thank you! Your payment for ${room || saved.room} (Ref: ${saved.ref}) is confirmed.`
-              : room
-              ? `We have received your booking inquiry for ${room}${ref ? ` (Ref: ${ref})` : ""}. Our concierge team will confirm availability shortly.`
-              : "We have received your booking inquiry. Our concierge team will confirm availability shortly."}
+            {ref || saved
+              ? `Thank you! We have received your inquiry for ${saved?.room || roomParam || "your selected suite"} (Ref: ${saved?.ref || ref}). Our concierge team will contact you shortly.`
+              : 'Please select a hotel and submit the inquiry form to receive a reference number.'}
           </p>
 
-          {saved && (
+          {(saved || ref) && (
             <div
               style={{
                 background: "var(--sn-surface)",
@@ -67,55 +69,30 @@ export function NivasaThankYouPage() {
               }}
             >
               <div>
-                <strong>Booking Ref:</strong> {saved.ref}
+                <strong>Inquiry Ref:</strong> {saved?.ref || ref}
               </div>
+              {(saved?.room || roomParam) && (
+                <div>
+                  <strong>Suite:</strong> {saved?.room || roomParam}
+                </div>
+              )}
+              {(saved?.checkIn || checkInParam) && (
+                <div>
+                  <strong>Dates:</strong> {saved?.checkIn || checkInParam} → {saved?.checkOut || checkOutParam}
+                </div>
+              )}
               <div>
-                <strong>Dates:</strong> {saved.checkIn} → {saved.checkOut} ({saved.nights} nights)
-              </div>
-              <div>
-                <strong>Total (incl. 12% GST):</strong> ₹
-                {(saved.total + Math.round(saved.total * 0.12)).toLocaleString("en-IN")}
-              </div>
-              <div>
-                <strong>Status:</strong> {saved.status}
-              </div>
-              <div>
-                <strong>Payment:</strong>{" "}
-                {saved.paymentStatus === "Paid"
-                  ? `Paid via ${saved.paymentMethod} (${saved.paymentId})`
-                  : "Unpaid (Pay at Hotel)"}
+                <strong>Status:</strong> {saved?.status || "Inquiry Received"}
               </div>
             </div>
           )}
 
           <div className="d-flex flex-wrap justify-content-center gap-3 mt-4">
-            {saved && saved.paymentStatus !== "Paid" && (
-              <button
-                type="button"
-                className="sn-btn-primary"
-                onClick={() => {
-                  const grand = saved.total + Math.round(saved.total * 0.12);
-                  openPaymentGateway({
-                    bookingRef: saved.ref,
-                    roomName: saved.room,
-                    amountInInr: grand,
-                    guestName: saved.guest.name,
-                    guestEmail: saved.guest.email || state.currentUser?.email || "",
-                    guestPhone: saved.guest.phone || state.currentUser?.phone || "",
-                    onSuccess: (methodLabel, paymentId) => {
-                      markReservationPaid(saved.ref, methodLabel, paymentId);
-                    },
-                  });
-                }}
-              >
-                Pay Now with Razorpay
-              </button>
-            )}
-            <Link to="/bookings" className={saved && saved.paymentStatus !== "Paid" ? "sn-btn-outline" : "sn-btn-primary"}>
-              My Bookings
+            <Link to="/hotels" className="sn-btn-primary">
+              Browse Hotels
             </Link>
-            <Link to="/stays" className="sn-btn-outline">
-              Browse Stays
+            <Link to="/" className="sn-btn-outline">
+              Back to Home
             </Link>
           </div>
         </div>

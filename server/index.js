@@ -9,7 +9,7 @@ connectToDatabase()
       console.log(`StayNest API server listening on http://localhost:${PORT}`);
     });
   })
-  .catch((err) => {
-    console.error("Failed to start StayNest API server:", err);
+  .catch(() => {
+    console.error("Failed to start StayNest API server. Check the database connection and server environment.");
     process.exit(1);
   });
