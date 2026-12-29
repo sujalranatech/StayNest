@@ -467,6 +467,93 @@ export function NivasaHomePage() {
       </section>
 
       {/* Our Hotels & Nearby Destinations */}
+      {/* Explore by City */}
+      <section id="cities" style={{ padding: "56px 0 32px" }}>
+        <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 40px" }}>
+          <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+              <p className="sn-eyebrow">Cities We Serve</p>
+              <h2 className="sn-display" style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)", margin: 0 }}>
+                Choose your city
+              </h2>
+            </div>
+            <Link to="/hotels" className="sn-btn-outline">
+              All Hotels ({state.hotels.length}) →
+            </Link>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
+              gap: "24px",
+            }}
+          >
+            {[
+              {
+                name: "Vadodara",
+                subtitle: "Heritage, Gardens & Urban Stays",
+                image: "/assets/images/cities/vadodara.webp",
+              },
+              {
+                name: "Ekta Nagar",
+                subtitle: "Statue of Unity & Narmada Valley",
+                image: "/assets/images/cities/ekta-nagar.webp",
+              },
+              {
+                name: "Jambughoda",
+                subtitle: "Forest Sanctuary & Spa Retreats",
+                image: "/assets/images/cities/jambughoda.webp",
+              },
+              {
+                name: "Godhra",
+                subtitle: "Panchmahal Gateway & Heritage",
+                image: "/assets/images/cities/godhra.webp",
+              },
+            ].map((city) => {
+              const count = state.hotels.filter((h) =>
+                h.location.split("(")[0].toLowerCase().includes(city.name.toLowerCase())
+              ).length;
+              return (
+                <Link
+                  key={city.name}
+                  to={`/hotels?city=${encodeURIComponent(city.name)}`}
+                  className="text-decoration-none"
+                  style={{
+                    color: "inherit",
+                    width: "100%",
+                    minWidth: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    background: "#ffffff",
+                    border: "1px solid var(--sn-border)",
+                    borderRadius: "24px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div className="sn-stay-img-wrap" style={{ borderRadius: 0, aspectRatio: "4 / 3" }}>
+                    <img src={city.image} alt={city.name} style={{ objectPosition: "center center" }} />
+                  </div>
+                  <div className="p-4">
+                    <div className="d-flex justify-content-between align-items-baseline gap-2">
+                      <h3 className="sn-display" style={{ fontSize: "1.45rem", margin: 0, color: "var(--sn-ink)" }}>
+                        {city.name}
+                      </h3>
+                      <span style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--sn-primary)", whiteSpace: "nowrap" }}>
+                        {count} {count === 1 ? "Hotel" : "Hotels"}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: "0.84rem", color: "var(--sn-muted)", marginTop: "4px" }}>
+                      {city.subtitle}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <section id="destinations" style={{ padding: "40px 0 88px" }}>
         <div style={{ maxWidth: "1440px", margin: "0 auto", padding: "0 40px" }}>
           <div className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">

@@ -18,7 +18,8 @@ export function NivasaHotelsPage() {
     ? requestedCheckOut
     : addDaysToIso(initialCheckIn, 2);
   const requestedRooms = Number(params.get("rooms"));
-  const [search, setSearch] = useState("");
+  const initialSearch = params.get("city") || params.get("search") || "";
+  const [search, setSearch] = useState(initialSearch);
   const [checkIn, setCheckIn] = useState(initialCheckIn);
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [roomsCount, setRoomsCount] = useState(Number.isInteger(requestedRooms) && requestedRooms >= 1 && requestedRooms <= 4 ? requestedRooms : 1);
@@ -28,7 +29,7 @@ export function NivasaHotelsPage() {
     return (
       !q ||
       h.name.toLowerCase().includes(q) ||
-      h.location.toLowerCase().includes(q)
+      h.location.split("(")[0].toLowerCase().includes(q)
     );
   });
 
@@ -54,7 +55,7 @@ export function NivasaHotelsPage() {
               <input
                 id="hotelSearchInput"
                 type="search"
-                placeholder="Alibaug, Udaipur, Sanctuary…"
+                placeholder="Vadodara, Ekta Nagar, Jambughoda, Godhra…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
