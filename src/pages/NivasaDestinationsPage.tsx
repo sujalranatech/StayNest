@@ -64,21 +64,39 @@ export function NivasaDestinationsPage() {
                   overflow: "hidden",
                   background: "#ffffff",
                   border: "1px solid var(--sn-border)",
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "100%",
                 }}
               >
-                <div className="sn-stay-img-wrap" style={{ borderRadius: 0 }}>
+                <div className="sn-stay-img-wrap" style={{ borderRadius: 0, flexShrink: 0 }}>
                   <img src={att.image} alt={att.name} />
                 </div>
-                <div className="p-4 d-flex flex-wrap gap-3 justify-content-between align-items-center">
-                  <div>
-                    <h2 className="sn-display" style={{ fontSize: "1.5rem", margin: 0 }}>
+                <div
+                  className="p-4 d-flex justify-content-between align-items-center"
+                  style={{ gap: "12px", flex: 1 }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <h2
+                      className="sn-display"
+                      style={{ fontSize: "1.4rem", lineHeight: 1.2, margin: 0 }}
+                    >
                       {att.name}
                     </h2>
                     <span style={{ fontSize: "0.8rem", color: "var(--sn-muted)" }}>
                       Curated Destination
                     </span>
                   </div>
-                  <Link to="/hotels" className="sn-btn-outline" style={{ padding: "6px 14px", fontSize: "0.8rem" }}>
+                  <Link
+                    to="/hotels"
+                    className="sn-btn-outline"
+                    style={{
+                      padding: "6px 14px",
+                      fontSize: "0.8rem",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
                     Stay Nearby
                   </Link>
                 </div>
@@ -116,18 +134,39 @@ export function NivasaDestinationsPage() {
                   background: "#ffffff",
                   border: "1px solid var(--sn-border)",
                   color: "inherit",
-                  display: "block",
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "100%",
                 }}
               >
-                <div className="sn-stay-img-wrap" style={{ borderRadius: 0 }}>
+                <div className="sn-stay-img-wrap" style={{ borderRadius: 0, flexShrink: 0 }}>
                   <img src={hotel.cardImage} alt={hotel.name} />
                 </div>
-                <div className="p-4">
-                  <h3 className="sn-display" style={{ fontSize: "1.4rem", margin: 0 }}>
-                    {hotel.name}
-                  </h3>
-                  <span style={{ fontSize: "0.8rem", color: "var(--sn-muted)" }}>
-                    {hotel.shortLocation}
+                <div
+                  className="p-4 d-flex justify-content-between align-items-center"
+                  style={{ gap: "12px", flex: 1 }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <h3
+                      className="sn-display"
+                      style={{ fontSize: "1.35rem", lineHeight: 1.2, margin: 0 }}
+                    >
+                      {hotel.name}
+                    </h3>
+                    <span style={{ fontSize: "0.8rem", color: "var(--sn-muted)" }}>
+                      {hotel.shortLocation}
+                    </span>
+                  </div>
+                  <span
+                    className="sn-btn-outline"
+                    style={{
+                      padding: "6px 14px",
+                      fontSize: "0.8rem",
+                      whiteSpace: "nowrap",
+                      flexShrink: 0,
+                    }}
+                  >
+                    View →
                   </span>
                 </div>
               </Link>

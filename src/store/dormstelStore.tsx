@@ -58,10 +58,16 @@ export function DormstelStoreProvider({ children }: { children: React.ReactNode 
     const sequence = ++refreshSequence.current;
     try {
       const [catalog, session] = await Promise.all([stayNestApi.bootstrap(), stayNestApi.session()]);
-      const adminState = session.admin ? await stayNestApi.adminState() : null;
-      const guestStays = session.user && !session.admin ? await stayNestApi.reservations() : null;
+      const adminState = session.admin
+        ? await stayNestApi.adminState().catch(() => null)
+        : null;
+      const guestStays =
+        session.user && !session.admin
+          ? await stayNestApi.reservations().catch(() => null)
+          : null;
       if (sequence !== refreshSequence.current) return;
-      adminRef.current = session.admin; setAdminUser(session.admin);
+      adminRef.current = adminState ? session.admin : null;
+      setAdminUser(adminState ? session.admin : null);
       setInitialized(catalog.initialized); setCheckout(catalog.initialized && catalog.checkout ? catalog.checkout : { mode: 'disabled', onlineAvailable: false });
       if (adminState?.integrations) setIntegrations(adminState.integrations);
       const remote = adminState?.state || catalog.state;

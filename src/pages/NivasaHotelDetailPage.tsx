@@ -509,55 +509,83 @@ export function NivasaHotelDetailPage({ slug }: { slug?: string }) {
               {/* Promo Code */}
               {/* Room Inquiry Form */}
               <div className="d-flex flex-column gap-2 mt-3">
-                <input
-                  type="text"
-                  placeholder="Your Full Name *"
-                  value={inquiryName}
-                  onChange={(e) => setInquiryName(e.target.value)}
-                  style={{
-                    border: "1px solid var(--sn-border)",
-                    borderRadius: "12px",
-                    padding: "9px 12px",
-                    fontSize: "0.84rem",
-                  }}
-                />
-                <input
-                  type="email"
-                  placeholder="Email Address *"
-                  value={inquiryEmail}
-                  onChange={(e) => setInquiryEmail(e.target.value)}
-                  style={{
-                    border: "1px solid var(--sn-border)",
-                    borderRadius: "12px",
-                    padding: "9px 12px",
-                    fontSize: "0.84rem",
-                  }}
-                />
-                <input
-                  type="tel"
-                  placeholder="Phone / WhatsApp Number *"
-                  value={inquiryPhone}
-                  onChange={(e) => setInquiryPhone(e.target.value)}
-                  style={{
-                    border: "1px solid var(--sn-border)",
-                    borderRadius: "12px",
-                    padding: "9px 12px",
-                    fontSize: "0.84rem",
-                  }}
-                />
-                <textarea
-                  rows={2}
-                  placeholder="Special requests or questions (optional)"
-                  value={inquiryNote}
-                  onChange={(e) => setInquiryNote(e.target.value)}
-                  style={{
-                    border: "1px solid var(--sn-border)",
-                    borderRadius: "12px",
-                    padding: "9px 12px",
-                    fontSize: "0.84rem",
-                    resize: "vertical",
-                  }}
-                />
+                <div>
+                  <label htmlFor="inqName" style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--sn-muted)", display: "block", marginBottom: 3 }}>
+                    Full Name *
+                  </label>
+                  <input
+                    id="inqName"
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={inquiryName}
+                    onChange={(e) => setInquiryName(e.target.value)}
+                    style={{
+                      width: "100%",
+                      border: "1px solid var(--sn-border)",
+                      borderRadius: "12px",
+                      padding: "9px 12px",
+                      fontSize: "0.84rem",
+                    }}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="inqEmail" style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--sn-muted)", display: "block", marginBottom: 3 }}>
+                    Email Address *
+                  </label>
+                  <input
+                    id="inqEmail"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={inquiryEmail}
+                    onChange={(e) => setInquiryEmail(e.target.value)}
+                    style={{
+                      width: "100%",
+                      border: "1px solid var(--sn-border)",
+                      borderRadius: "12px",
+                      padding: "9px 12px",
+                      fontSize: "0.84rem",
+                    }}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="inqPhone" style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--sn-muted)", display: "block", marginBottom: 3 }}>
+                    Phone / WhatsApp *
+                  </label>
+                  <input
+                    id="inqPhone"
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    value={inquiryPhone}
+                    onChange={(e) => setInquiryPhone(e.target.value)}
+                    style={{
+                      width: "100%",
+                      border: "1px solid var(--sn-border)",
+                      borderRadius: "12px",
+                      padding: "9px 12px",
+                      fontSize: "0.84rem",
+                    }}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="inqNote" style={{ fontSize: "0.72rem", fontWeight: 600, color: "var(--sn-muted)", display: "block", marginBottom: 3 }}>
+                    Special Requests (Optional)
+                  </label>
+                  <textarea
+                    id="inqNote"
+                    rows={2}
+                    placeholder="Early check-in, extra bed, airport pickup..."
+                    value={inquiryNote}
+                    onChange={(e) => setInquiryNote(e.target.value)}
+                    style={{
+                      width: "100%",
+                      border: "1px solid var(--sn-border)",
+                      borderRadius: "12px",
+                      padding: "9px 12px",
+                      fontSize: "0.84rem",
+                      resize: "vertical",
+                    }}
+                  />
+                </div>
               </div>
 
               {/* Payment & promo info commented out for now

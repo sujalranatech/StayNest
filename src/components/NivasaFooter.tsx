@@ -72,40 +72,48 @@ export function NivasaFooter() {
           {/* Guest Services Column */}
           <div className="d-flex flex-column gap-2" style={{ fontSize: "0.88rem" }}>
             <strong style={{ color: "var(--sn-ink)", marginBottom: "4px" }}>Guest Services</strong>
-            {/* Login / Register commented out for now
-            <Link to="/login" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
-              Login
+            <Link to="/hotels" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
+              Room Inquiry
             </Link>
-            <Link to="/register" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
-              Register
-            </Link>
-            <Link to="/bookings" style={{ color: "var(--sn-muted)", textDecoration: "none" }}>
-              My Bookings
-            </Link>
-            */}
             <a
               href={`mailto:${state.siteContent.email}`}
               style={{ color: "var(--sn-muted)", textDecoration: "none" }}
             >
               24/7 Concierge
             </a>
+            <a
+              href="https://wa.me/919712925916?text=Hi%20Nivasa%20Concierge%2C%20I%20would%20like%20help%20with%20a%20booking."
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--sn-muted)", textDecoration: "none" }}
+            >
+              WhatsApp Support
+            </a>
+            <span style={{ fontSize: "0.8rem", color: "var(--sn-muted)", marginTop: "4px" }}>
+              Check-in: 2:00 PM &bull; Check-out: 11:00 AM
+            </span>
           </div>
 
           {/* Sanctuaries Column */}
           <div className="d-flex flex-column gap-2" style={{ fontSize: "0.88rem" }}>
-            <strong style={{ color: "var(--sn-ink)", marginBottom: "4px" }}>Our Sanctuaries</strong>
-            {state.hotels.map((hotel) => (
+            <strong style={{ color: "var(--sn-ink)", marginBottom: "4px" }}>Featured Hotels</strong>
+            {state.hotels.slice(0, 4).map((hotel) => (
               <Link
                 key={hotel.slug}
                 to={`/hotels/${hotel.slug}`}
                 style={{ color: "var(--sn-muted)", textDecoration: "none" }}
               >
-                {hotel.name}
+                {hotel.name.replace(", Series by Marriott", "")}
               </Link>
             ))}
-            <span style={{ fontSize: "0.8rem", color: "var(--sn-muted)", marginTop: "6px" }}>
-              Check-in: 2:00 PM &bull; Check-out: 11:00 AM
-            </span>
+            {state.hotels.length > 4 && (
+              <Link
+                to="/hotels"
+                style={{ color: "var(--sn-primary)", fontWeight: 600, textDecoration: "none", marginTop: "2px" }}
+              >
+                View All {state.hotels.length} Hotels →
+              </Link>
+            )}
           </div>
         </div>
 
